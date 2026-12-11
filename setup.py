@@ -1,8 +1,14 @@
+from pathlib import Path
+
 from setuptools import find_packages, setup
 
-def parse_requirements(requirements):
-    with open(requirements) as f:
-        return [l.strip('\n') for l in f if l.strip('\n') and not l.startswith('#')]
+HERE = Path(__file__).resolve().parent
+
+
+def parse_requirements(filename):
+    lines = (HERE / filename).read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.strip().startswith("#")]
+
 
 reqs = parse_requirements("requirements.txt")
 
@@ -12,7 +18,9 @@ setup(
     description='Metrics for evaluating continual-learning experiments',
    author='Sefika Efeoglu',
    author_email='sefikaefeoglu@gmail.com',
-    packages=find_packages(),
+    packages=find_packages(exclude=("tests", "tests.*")),
+    long_description=(HERE / "README.md").read_text(encoding="utf-8"),
+    long_description_content_type="text/markdown",
     python_requires='>=3.10',
    install_requires=reqs,
    classifiers=[

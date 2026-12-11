@@ -1,8 +1,4 @@
-"""
-pyexample.
-
-An example python library.
-"""
+"""CREvaluator: continual-learning evaluation metrics for Python."""
 
 __version__ = "0.1.0"
 __author__ = 'Sefika Efeoglu'
