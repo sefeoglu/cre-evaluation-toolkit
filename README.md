@@ -7,10 +7,14 @@
         <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/main/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
         <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-426A8C.svg">
         <img alt="Development status: alpha" src="https://img.shields.io/badge/status-alpha-C47A32.svg">
+        <a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><img alt="Documentation Status" src="https://readthedocs.org/projects/crevaluator-continual-learning-evaluation-metrics-for-python/badge/?version=latest"></a>
     </p>
+    <p><a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><b>Documentation</b></a></p>
 </div>
 
 CREvaluator is a lightweight library for measuring performance across sequential learning tasks. It provides a unified API for accuracy trajectories, transfer, forgetting, and additional classification and regression metrics.
+
+📖 **Full documentation:** <https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/>
 
 ## Contents
 
