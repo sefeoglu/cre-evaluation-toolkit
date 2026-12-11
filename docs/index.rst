@@ -1,0 +1,73 @@
+CREvaluator: Continual learning evaluation metrics for Python
+=============================================================
+
+.. image:: assets/crevaluator-logo.svg
+    :width: 320
+    :alt: CREvaluator logo
+
+CREvaluator is a lightweight library for measuring performance across
+sequential learning tasks. It provides a unified API for accuracy
+trajectories, transfer, forgetting, and additional classification and
+regression metrics.
+
+Introduction
+------------
+
+.. code-block:: python
+
+    >>> from CREvaluator.metrics import ContinualLearningMetrics
+
+    >>> accuracies = [
+    ...     [0.80, 0.35, 0.25],  # after task 1
+    ...     [0.68, 0.75, 0.40],  # after task 2
+    ...     [0.61, 0.70, 0.82],  # after task 3
+    ... ]
+    >>> metrics = ContinualLearningMetrics(accuracies, baseline_accuracies=[0.10, 0.20, 0.30])
+    >>> report = metrics.summary()
+    >>> report["average_accuracy"]
+    >>> report["backward_transfer"]
+
+Installing
+----------
+
+Requires Python 3.10 or newer. Install from a local checkout::
+
+    git clone https://github.com/sefeoglu/cre-evaluation-toolkit.git
+    cd cre-evaluation-toolkit
+    python -m pip install .
+
+Features
+--------
+
+* One object, all continual-learning metrics: average accuracy, AUC, learning
+  accuracy, backward/forward transfer, and forgetting from a single accuracy
+  matrix.
+
+* Standalone metrics: precision, recall, whole/seen/unseen-class accuracy,
+  average error, RMSE, reward, and elapsed time.
+
+  .. code-block:: python
+
+      >>> from CREvaluator.metrics.precision import precision
+      >>> precision(y_true, y_pred)
+
+* Plotting helpers for accuracy-matrix heatmaps, learning curves, and summary
+  charts with Matplotlib.
+
+Contents
+--------
+
+.. toctree::
+    :maxdepth: 2
+
+    core
+    metrics
+    conventions
+    viz
+    citation
+
+Indices and tables
+------------------
+
+* :ref:`genindex`
+* :ref:`search`
