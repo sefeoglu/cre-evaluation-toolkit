@@ -1,5 +1,5 @@
 <div align="center">
-    <img src="https://raw.githubusercontent.com/sefeoglu/cre-evaluation-toolkit/master/docs/assets/crevaluator-logo.svg" width="320" height="160" alt="CREvaluator: Continual learning">
+    <img src="https://raw.githubusercontent.com/sefeoglu/cre-evaluation-toolkit/master/docs/assets/crevaluator-logo.svg" width="120" height="60" alt="CREvaluator: Continual learning">
     <h1>CREvaluator</h1>
     <p>Continual learning evaluation metrics for Python</p>
     <p>

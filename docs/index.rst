@@ -2,7 +2,7 @@ CREvaluator: Continual learning evaluation metrics for Python
 =============================================================
 
 .. image:: assets/crevaluator-logo.svg
-    :width: 320
+    :width: 120
     :alt: CREvaluator logo
 
 CREvaluator is a lightweight library for measuring performance across
