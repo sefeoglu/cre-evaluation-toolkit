@@ -1,10 +1,10 @@
 <div align="center">
-    <img src="docs/assets/crevaluator-logo.svg" width="320" height="160" alt="CREvaluator: Continual learning">
+    <img src="https://raw.githubusercontent.com/sefeoglu/cre-evaluation-toolkit/master/docs/assets/crevaluator-logo.svg" width="320" height="160" alt="CREvaluator: Continual learning">
     <h1>CREvaluator</h1>
     <p>Continual learning evaluation metrics for Python</p>
     <p>
         <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white"></a>
-        <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/main/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
+        <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
         <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-426A8C.svg">
         <img alt="Development status: alpha" src="https://img.shields.io/badge/status-alpha-C47A32.svg">
         <a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><img alt="Documentation Status" src="https://readthedocs.org/projects/crevaluator-continual-learning-evaluation-metrics-for-python/badge/?version=latest"></a>
@@ -27,15 +27,17 @@ CREvaluator is a lightweight library for measuring performance across sequential
 
 ## Installation
 
-Install from a local checkout:
+Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/sefeoglu/cre-evaluation-toolkit.git
-cd cre-evaluation-toolkit
-python -m pip install .
+pip install crevaluator
 ```
 
-For development, use `python -m pip install -e .`.
+To get the latest development version straight from GitHub:
+
+```bash
+pip install "git+https://github.com/sefeoglu/cre-evaluation-toolkit.git"
+```
 
 ## Quickstart
 
@@ -137,5 +139,5 @@ If you use CREvaluator in research, cite the software and include the version us
 
 ## License
 
-CREvaluator is distributed under the [MIT License](LICENSE). Copyright (c) 2025 Sefika Efeoglu. See the license file for the complete terms.
+CREvaluator is distributed under the [MIT License](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE). Copyright (c) 2025 Sefika Efeoglu. See the license file for the complete terms.
 

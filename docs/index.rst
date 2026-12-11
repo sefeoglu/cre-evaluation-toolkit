@@ -30,11 +30,13 @@ Introduction
 Installing
 ----------
 
-Requires Python 3.10 or newer. Install from a local checkout::
+Requires Python 3.10 or newer::
 
-    git clone https://github.com/sefeoglu/cre-evaluation-toolkit.git
-    cd cre-evaluation-toolkit
-    python -m pip install .
+    pip install crevaluator
+
+To get the latest development version straight from GitHub::
+
+    pip install "git+https://github.com/sefeoglu/cre-evaluation-toolkit.git"
 
 Features
 --------
