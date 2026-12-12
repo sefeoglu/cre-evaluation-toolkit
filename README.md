@@ -237,10 +237,10 @@ For FWT, provide pre-learning scores in the matrix cells for future tasks and pa
 If you use CREvaluator in research, cite the software and include the version used. The software itself has no DOI yet.
 
 ```bibtex
-@software{efeoglu2025crevaluator,
+@software{efeoglu2026crevaluator,
     author  = {Efeoglu, Sefika},
     title   = {CREvaluator: Continual Learning Evaluation Metrics},
-    year    = {2025},
+    year    = {2026},
     version = {0.2.0},
     url     = {https://github.com/sefeoglu/cre-evaluation-toolkit}
 }
@@ -274,5 +274,5 @@ The continual-learning methods in this library come from the following papers. P
 
 ## License
 
-CREvaluator is distributed under the [MIT License](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE). Copyright (c) 2025 Sefika Efeoglu. See the license file for the complete terms.
+CREvaluator is distributed under the [MIT License](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE). Copyright (c) 2025-2026 Sefika Efeoglu. See the license file for the complete terms.
 

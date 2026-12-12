@@ -73,14 +73,25 @@ Contents
 
 .. toctree::
     :maxdepth: 2
+    :caption: Evaluation
 
     core
     metrics
     conventions
     viz
     integrations
+
+.. toctree::
+    :maxdepth: 2
+    :caption: Continual-learning methods
+
     cl_regularizers
     memory_replay
+
+.. toctree::
+    :maxdepth: 2
+    :caption: Resources
+
     tutorials
     citation
 

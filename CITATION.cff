@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use CREvaluator, please cite the software and the related publications below."
+title: "CREvaluator: Continual Learning Evaluation Metrics"
+type: software
+version: 0.2.0
+date-released: "2026-12-12"
+license: MIT
+repository-code: "https://github.com/sefeoglu/cre-evaluation-toolkit"
+url: "https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/"
+authors:
+  - family-names: Efeoglu
+    given-names: Sefika
+keywords:
+  - continual learning
+  - continual relation extraction
+  - evaluation metrics
+  - memory replay
+  - elastic weight consolidation
+references:
+  - type: article
+    title: "Large Language Models for Continual Relation Extraction"
+    authors:
+      - family-names: Efeoglu
+        given-names: Sefika
+      - family-names: Paschke
+        given-names: Adrian
+      - family-names: Schimmler
+        given-names: Sonja
+    journal: "IEEE Access"
+    year: 2026
+    doi: "10.1109/ACCESS.2026.3682652"
+  - type: article
+    title: "SHACL-Based Symbolic Memory for Continual Relation Extraction and Hallucination Resolution"
+    authors:
+      - family-names: Efeoglu
+        given-names: Sefika
+      - family-names: Paschke
+        given-names: Adrian
+    journal: "Journal of Web Semantics"
+    year: 2026
+    doi: "10.1016/j.websem.2026.100892"

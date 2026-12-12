@@ -7,7 +7,7 @@ import CREvaluator
 
 project = "CREvaluator"
 author = "Sefika Efeoglu"
-copyright = "2025, Sefika Efeoglu"
+copyright = "2025-2026, Sefika Efeoglu"
 version = release = CREvaluator.__version__
 
 extensions = [

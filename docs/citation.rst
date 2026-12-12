@@ -6,10 +6,10 @@ used.
 
 .. code-block:: bibtex
 
-    @software{efeoglu2025crevaluator,
+    @software{efeoglu2026crevaluator,
         author  = {Efeoglu, Sefika},
         title   = {CREvaluator: Continual Learning Evaluation Metrics},
-        year    = {2025},
+        year    = {2026},
         version = {0.2.0},
         url     = {https://github.com/sefeoglu/cre-evaluation-toolkit}
     }
@@ -45,5 +45,8 @@ papers. Please also cite them if you use these components.
         doi     = {10.1016/j.websem.2026.100892}
     }
 
+License
+-------
+
 CREvaluator is distributed under the MIT License.
-Copyright (c) 2025 Sefika Efeoglu.
+Copyright (c) 2025-2026 Sefika Efeoglu.
