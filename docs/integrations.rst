@@ -10,6 +10,16 @@ Install the extra you need::
     pip install "crevaluator[torch]"          # PyTorch helpers
     pip install "crevaluator[huggingface]"    # transformers.Trainer helpers
 
+.. seealso::
+
+    These evaluation helpers pair with the library's continual-learning
+    methods, which run on the same Hugging Face models:
+
+    * :doc:`cl_regularizers`: EWC, MAS, and SI as drop-in ``Trainer`` /
+      ``Seq2SeqTrainer`` replacements (Journal of Web Semantics, 2026).
+    * :doc:`memory_replay`: k-means memory replay for continual relation
+      extraction with Seq2Seq and decoder-only models (IEEE Access, 2026).
+
 Framework-agnostic tracker
 --------------------------
 
