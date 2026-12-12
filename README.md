@@ -13,9 +13,16 @@
     <p><a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><b>Documentation</b></a></p>
 </div>
 
-CREvaluator is a lightweight library for measuring performance across sequential learning tasks. It provides a unified API for accuracy trajectories, transfer, forgetting, and additional classification and regression metrics.
+CREvaluator is a general-purpose library for **continual learning**: measuring how a model performs across a sequence of tasks, and training it so it forgets less. It does not depend on a domain or framework. Any model that can be scored on a set of tasks works, whether it classifies images, processes text, or predicts links in a knowledge graph.
 
-The memory-replay and regularization components implement methods from our papers in [IEEE Access](https://doi.org/10.1109/ACCESS.2026.3682652) (memory replay) and the [Journal of Web Semantics](https://doi.org/10.1016/j.websem.2026.100892) (EWC/MAS/SI regularizers); see [Related publications](#related-publications).
+| Layer | What you get | Works with |
+| --- | --- | --- |
+| **Core metrics** | Average accuracy, backward and forward transfer, forgetting, AUC, plus precision, recall, RMSE and more, from one accuracy matrix | Any model or framework; needs only NumPy, scikit-learn, Matplotlib |
+| **Training integrations** | `ContinualEvaluator` tracker, PyTorch and Hugging Face helpers, plots | PyTorch, `transformers.Trainer` (classifiers, Seq2Seq, decoder-only LMs) |
+| **Continual learning methods** | EWC, MAS, SI regularizers as drop-in `Trainer` replacements; k-means memory replay | Hugging Face models; replay is built for relation extraction |
+| **Knowledge graph and reliability** | Link-prediction metrics (MR, MRR, Hits@k), KG embedding and GNN models, SHACL validation, calibration | Optional modules for graph and LLM-output evaluation |
+
+Start with the core metrics and add the rest only when you need it. The memory-replay and regularization components implement methods from our papers in [IEEE Access](https://doi.org/10.1109/ACCESS.2026.3682652) (memory replay) and the [Journal of Web Semantics](https://doi.org/10.1016/j.websem.2026.100892) (EWC/MAS/SI regularizers); see [Related publications](#related-publications).
 
 📖 **Full documentation:** <https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/>
 
@@ -218,7 +225,7 @@ evaluate_generation_tasks(
 
 ## Continual learning regularizers
 
-`CREvaluator.cl_regularizers` provides **EWC**, **MAS**, and **SI** as drop-in replacements for Hugging Face `Trainer` (classifiers, decoder-only LMs) and `Seq2SeqTrainer` (encoder-decoder models). Train on a task, then call `consolidate()` before the next one:
+`CREvaluator.cl_regularizers` provides **EWC**, **MAS**, and **SI**, usable for any task a Hugging Face model handles (classification, Seq2Seq, language modeling), as drop-in replacements for Hugging Face `Trainer` (classifiers, decoder-only LMs) and `Seq2SeqTrainer` (encoder-decoder models). Train on a task, then call `consolidate()` before the next one:
 
 ```python
 from CREvaluator.cl_regularizers import EWCTrainer   # or MASTrainer, SITrainer, EWCSeq2SeqTrainer, ...
@@ -234,7 +241,7 @@ Only trainable parameters are regularized, so PEFT/LoRA models work too. These r
 
 ## Memory replay
 
-`CREvaluator.memory_replay` provides experience replay for continual relation extraction with Seq2Seq (Flan-T5) and decoder-only (Llama, Mistral) models. It includes k-means selection of representative examples per relation, an episodic memory, completion-only tokenization for decoder-only models, and relation-label metrics:
+This is a task-specific method for **continual relation extraction**; the rest of the library does not require it. `CREvaluator.memory_replay` provides experience replay for continual relation extraction with Seq2Seq (Flan-T5) and decoder-only (Llama, Mistral) models. It includes k-means selection of representative examples per relation, an episodic memory, completion-only tokenization for decoder-only models, and relation-label metrics:
 
 ```python
 from CREvaluator.memory_replay import EpisodicMemory, mix_with_memory, select_samples
@@ -249,7 +256,7 @@ for task, examples in enumerate(train_sets):
 
 ## Knowledge graph evaluation
 
-`CREvaluator.knowledge_graph` covers link prediction (MR, MRR, Hits@1/3/10, raw and filtered, for head, tail, and relation prediction) and entity learning, i.e. results split by seen, emerging, and unseen entities:
+An optional module for knowledge-graph completion; the metrics need only NumPy. `CREvaluator.knowledge_graph` covers link prediction (MR, MRR, Hits@1/3/10, raw and filtered, for head, tail, and relation prediction) and entity learning, i.e. results split by seen, emerging, and unseen entities:
 
 ```python
 from CREvaluator.knowledge_graph import entity_learning_metrics, evaluate_link_prediction
@@ -295,7 +302,7 @@ report = evaluate_kg_model(gat, index, test, known_triples=train + test, targets
 
 ## Semantic reliability
 
-`CREvaluator.semantic_reliability` checks whether predictions can be trusted beyond accuracy:
+An optional module for structured model outputs such as extracted triples or LLM answers. `CREvaluator.semantic_reliability` checks whether predictions can be trusted beyond accuracy:
 
 ```python
 from CREvaluator.semantic_reliability import (
