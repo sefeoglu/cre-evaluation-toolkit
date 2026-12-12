@@ -1,4 +1,4 @@
-"""CREvaluator: continual learning evaluation metrics for Python."""
+"""CREvaluator: evaluation and tooling for continual learning in Python."""
 
 __version__ = "0.3.0"
 __author__ = 'Sefika Efeoglu'

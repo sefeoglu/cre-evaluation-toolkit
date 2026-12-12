@@ -1,5 +1,5 @@
-CREvaluator: Continual learning evaluation metrics for Python
-=============================================================
+CREvaluator: Evaluation and tooling for continual learning in Python
+====================================================================
 
 .. image:: assets/crevaluator-logo.svg
     :width: 120
