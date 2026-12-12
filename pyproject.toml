@@ -23,6 +23,8 @@ keywords = [
     "metrics",
     "backward transfer",
     "forgetting",
+    "pytorch",
+    "huggingface",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -39,6 +41,9 @@ classifiers = [
 [project.optional-dependencies]
 test = ["pytest>=7"]
 docs = ["sphinx>=7.0", "sphinx-rtd-theme>=2.0"]
+torch = ["torch>=2.0"]
+huggingface = ["torch>=2.0", "transformers>=4.40", "accelerate>=0.26"]
+notebooks = ["jupyter>=1.0", "torch>=2.0", "transformers>=4.40", "accelerate>=0.26"]
 
 [project.urls]
 Homepage = "https://github.com/sefeoglu/cre-evaluation-toolkit"

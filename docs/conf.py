@@ -17,6 +17,8 @@ extensions = [
 ]
 autodoc_member_order = "bysource"
 autodoc_typehints = "description"
+# Optional framework integrations are documented without installing them.
+autodoc_mock_imports = ["torch", "transformers"]
 
 html_theme = "sphinx_rtd_theme"
 html_logo = "assets/crevaluator-logo.svg"
