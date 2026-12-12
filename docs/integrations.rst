@@ -1,5 +1,5 @@
-Integrations
-============
+PyTorch and Hugging Face integration
+====================================
 
 CREvaluator works with any training loop. The :mod:`CREvaluator.integrations`
 package adds helpers that build the accuracy matrix for you while a model

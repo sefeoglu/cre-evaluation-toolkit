@@ -10,33 +10,16 @@ sequential learning tasks. It provides a unified API for accuracy
 trajectories, transfer, forgetting, and additional classification and
 regression metrics.
 
-Introduction
-------------
-
-.. code-block:: python
-
-    >>> from CREvaluator.metrics import ContinualLearningMetrics
-
-    >>> accuracies = [
-    ...     [0.80, 0.35, 0.25],  # after task 1
-    ...     [0.68, 0.75, 0.40],  # after task 2
-    ...     [0.61, 0.70, 0.82],  # after task 3
-    ... ]
-    >>> metrics = ContinualLearningMetrics(accuracies, baseline_accuracies=[0.10, 0.20, 0.30])
-    >>> report = metrics.summary()
-    >>> report["average_accuracy"]
-    >>> report["backward_transfer"]
-
-Installing
-----------
-
-Requires Python 3.10 or newer::
+Get started with :doc:`installation` and the :doc:`quickstart`::
 
     pip install crevaluator
 
-To get the latest development version straight from GitHub::
+.. code-block:: python
 
-    pip install "git+https://github.com/sefeoglu/cre-evaluation-toolkit.git"
+    from CREvaluator.metrics import ContinualLearningMetrics
+
+    metrics = ContinualLearningMetrics(accuracies, baseline_accuracies=baselines)
+    metrics.summary()
 
 Features
 --------
@@ -73,11 +56,15 @@ Contents
 
 .. toctree::
     :maxdepth: 2
+    :caption: Getting started
+
+    installation
+    quickstart
+
+.. toctree::
+    :maxdepth: 2
     :caption: Evaluation
 
-    core
-    metrics
-    conventions
     viz
     integrations
 
@@ -93,7 +80,16 @@ Contents
     :caption: Resources
 
     tutorials
+    conventions
     citation
+    license
+
+.. toctree::
+    :maxdepth: 2
+    :caption: API reference
+
+    core
+    metrics
 
 Indices and tables
 ------------------

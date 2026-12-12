@@ -1,5 +1,5 @@
-Citation and license
-====================
+Citation
+========
 
 If you use CREvaluator in research, cite the software and include the version
 used.
@@ -45,8 +45,4 @@ papers. Please also cite them if you use these components.
         doi     = {10.1016/j.websem.2026.100892}
     }
 
-License
--------
-
-CREvaluator is distributed under the MIT License.
-Copyright (c) 2025-2026 Sefika Efeoglu.
+CREvaluator is distributed under the MIT License; see :doc:`license`.

@@ -1,5 +1,5 @@
-Regularizers (EWC, MAS, SI)
-===========================
+Continual-learning regularizers
+===============================
 
 :mod:`CREvaluator.cl_regularizers` provides three regularization-based
 continual-learning methods as drop-in replacements for Hugging Face
