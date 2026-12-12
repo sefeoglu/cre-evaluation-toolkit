@@ -1,5 +1,5 @@
-Core
-====
+Continual learning metrics
+==========================
 
 Pass a square matrix to :class:`~CREvaluator.metrics.ContinualLearningMetrics`.
 Each row is an evaluation checkpoint after learning a task; each column is an

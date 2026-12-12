@@ -33,5 +33,23 @@ class VisualizationTests(unittest.TestCase):
             plot_accuracy_matrix([[0.8, 0.7], [0.6]])
 
 
+    def test_new_plots(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        from CREvaluator.semantic_reliability import hallucination_report
+        from CREvaluator.viz import plot_prediction_categories, plot_ranking_metrics, plot_reliability_diagram
+
+        report = {"tail": {"filtered_mrr": 0.5, "filtered_hits@1": 0.4, "filtered_hits@3": 0.6, "filtered_hits@10": 0.9},
+                  "head": {"filtered_mrr": 0.3, "filtered_hits@1": 0.2, "filtered_hits@3": 0.4, "filtered_hits@10": 0.7}}
+        categories = hallucination_report(["a", "b"], ["a", "c"], schema=["a", "c"])
+        fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+        self.assertIs(plot_ranking_metrics(report, ax=axes[0]), axes[0])
+        self.assertIs(plot_reliability_diagram([0.9, 0.2, 0.6], [1, 0, 1], ax=axes[1]), axes[1])
+        self.assertIs(plot_prediction_categories(categories, ax=axes[2]), axes[2])
+        plt.close(fig)
+
+
 if __name__ == "__main__":
     unittest.main()

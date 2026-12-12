@@ -131,3 +131,88 @@ def save_figure(ax, path: str | Path, **save_kwargs):
     destination.parent.mkdir(parents=True, exist_ok=True)
     ax.figure.savefig(destination, bbox_inches="tight", **save_kwargs)
     return destination
+
+
+def plot_ranking_metrics(
+    report: dict,
+    *,
+    metrics: tuple[str, ...] = ("mrr", "hits@1", "hits@3", "hits@10"),
+    filtered: bool = True,
+    title: str = "Link Prediction",
+    ax=None,
+):
+    """Grouped bar chart of link-prediction metrics per target.
+
+    ``report`` is the output of
+    :func:`CREvaluator.metrics.link_prediction.evaluate_link_prediction`
+    (one entry per target such as ``"head"``, ``"tail"``, ``"entity"``).
+    Uses the filtered metrics by default.
+    """
+    plt = _axes_module()
+    import numpy as np
+
+    targets = [name for name, values in report.items() if isinstance(values, dict)]
+    if not targets:
+        raise ValueError("report contains no per-target metrics")
+    prefix = "filtered_" if filtered else ""
+    if ax is None:
+        _, ax = plt.subplots(figsize=(8, 4))
+    width = 0.8 / len(metrics)
+    positions = np.arange(len(targets))
+    for offset, metric in enumerate(metrics):
+        values = [report[t].get(prefix + metric) or 0.0 for t in targets]
+        ax.bar(positions + offset * width - 0.4 + width / 2, values, width, label=metric.upper().replace("HITS", "Hits"))
+    ax.set_xticks(positions, labels=[t.title() for t in targets])
+    ax.set_ylim(0, 1)
+    ax.set_ylabel("Filtered score" if filtered else "Score")
+    ax.set_title(title)
+    ax.legend(ncols=len(metrics), fontsize=8, loc="upper right")
+    ax.grid(axis="y", alpha=0.3)
+    return ax
+
+
+def plot_reliability_diagram(confidences, correct, *, n_bins: int = 10, title: str = "Reliability Diagram", ax=None):
+    """Plot accuracy against confidence per bin, with the ECE in the legend.
+
+    A perfectly calibrated model lies on the diagonal.
+    """
+    plt = _axes_module()
+    from ..semantic_reliability.uncertainty import expected_calibration_error, reliability_bins
+
+    bins = reliability_bins(confidences, correct, n_bins)
+    ece = expected_calibration_error(confidences, correct, n_bins)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4.5, 4.5))
+    width = 1.0 / n_bins
+    ax.bar([b["lower"] for b in bins], [b["accuracy"] for b in bins], width=width, align="edge",
+           edgecolor="white", label=f"Accuracy (ECE = {ece:.3f})")
+    ax.plot([0, 1], [0, 1], linestyle="--", color="gray", linewidth=1, label="Perfect calibration")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("Confidence")
+    ax.set_ylabel("Accuracy")
+    ax.set_title(title)
+    ax.legend(loc="upper left", fontsize=8)
+    return ax
+
+
+def plot_prediction_categories(report: dict, *, title: str = "Prediction Categories", ax=None):
+    """Horizontal bar chart of schema categories from
+    :func:`CREvaluator.semantic_reliability.hallucination_report`."""
+    plt = _axes_module()
+    counts = report.get("counts")
+    if not counts:
+        raise ValueError("report must contain 'counts'")
+    total = report.get("total") or sum(counts.values())
+    labels = [name.replace("_", " ") for name in counts]
+    shares = [count / total for count in counts.values()]
+    if ax is None:
+        _, ax = plt.subplots(figsize=(7, 3))
+    ax.barh(labels, shares)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Share of predictions")
+    ax.set_title(title)
+    for y, share in enumerate(shares):
+        ax.text(min(share + 0.01, 0.92), y, f"{share:.0%}", va="center", fontsize=9)
+    return ax

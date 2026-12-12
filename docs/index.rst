@@ -10,6 +10,19 @@ sequential learning tasks. It provides a unified API for accuracy
 trajectories, transfer, forgetting, and additional classification and
 regression metrics.
 
+Architecture
+------------
+
+.. image:: assets/architecture.svg
+    :alt: CREvaluator architecture: Continual Learning, Knowledge Graph, and Semantic Reliability feeding unified evaluation and visualization
+    :align: center
+
+* **Continual learning**: accuracy matrices, BWT/FWT, forgetting, plus EWC/MAS/SI
+  regularizers and memory replay (:doc:`core`, :doc:`cl_regularizers`, :doc:`memory_replay`).
+* **Knowledge graph**: MRR/Hits@K link prediction and entity learning (:doc:`knowledge_graph`).
+* **Semantic reliability**: SHACL validation, consistency, and uncertainty (:doc:`semantic_reliability`).
+* **Unified evaluation & visualization**: framework integrations and plots (:doc:`integrations`, :doc:`viz`).
+
 Get started with :doc:`installation` and the :doc:`quickstart`::
 
     pip install crevaluator
@@ -63,17 +76,30 @@ Contents
 
 .. toctree::
     :maxdepth: 2
-    :caption: Evaluation
+    :caption: Continual learning
 
-    viz
-    integrations
+    core
+    cl_regularizers
+    memory_replay
 
 .. toctree::
     :maxdepth: 2
-    :caption: Continual learning methods
+    :caption: Knowledge graph
 
-    cl_regularizers
-    memory_replay
+    knowledge_graph
+
+.. toctree::
+    :maxdepth: 2
+    :caption: Semantic reliability
+
+    semantic_reliability
+
+.. toctree::
+    :maxdepth: 2
+    :caption: Unified evaluation & visualization
+
+    integrations
+    viz
 
 .. toctree::
     :maxdepth: 2
@@ -81,15 +107,9 @@ Contents
 
     tutorials
     conventions
+    metrics
     citation
     license
-
-.. toctree::
-    :maxdepth: 2
-    :caption: API reference
-
-    core
-    metrics
 
 Indices and tables
 ------------------

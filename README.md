@@ -20,16 +20,30 @@ The memory-replay and regularization components implement methods from our paper
 
 ## Contents
 
+- [Architecture](#architecture)
 - [Installation](#installation)
 - [Quickstart](#quickstart)
 - [Visualization](#visualization)
 - [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration)
 - [Continual learning regularizers](#continual-learning-regularizers)
 - [Memory replay](#memory-replay)
+- [Knowledge graph evaluation](#knowledge-graph-evaluation)
+- [Semantic reliability](#semantic-reliability)
 - [Tutorials](#tutorials)
 - [Metric conventions](#metric-conventions)
 - [Citation](#citation)
 - [License](#license)
+
+## Architecture
+
+<p align="center"><img src="https://raw.githubusercontent.com/sefeoglu/cre-evaluation-toolkit/master/docs/assets/architecture.svg" width="760" alt="CREvaluator architecture: Continual Learning, Knowledge Graph, and Semantic Reliability feeding unified evaluation and visualization"></p>
+
+| Pillar | What it measures | Module |
+| --- | --- | --- |
+| Continual learning | Accuracy, BWT/FWT, forgetting; EWC/MAS/SI regularizers and memory replay | `CREvaluator.metrics`, `CREvaluator.cl_regularizers`, `CREvaluator.memory_replay` |
+| Knowledge graph | MRR/Hits@K link prediction (head, tail, relation; raw and filtered), entity learning | `CREvaluator.knowledge_graph` |
+| Semantic reliability | SHACL validation, schema categories and hallucination, consistency, uncertainty and calibration | `CREvaluator.semantic_reliability` |
+| Unified evaluation & visualization | Accuracy-matrix tracking, PyTorch/Hugging Face integration, plots | `CREvaluator.integrations`, `CREvaluator.viz` |
 
 ## Installation
 
@@ -216,6 +230,39 @@ for task, examples in enumerate(train_sets):
 ```
 
 [`examples/memory_replay_cre.py`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/examples/memory_replay_cre.py) is a complete script (LoRA, 4-bit, mixed or sequential replay) that writes predictions, per-task metrics, and the CREvaluator accuracy matrix for each run. This memory-replay setup comes from the [IEEE Access paper](https://doi.org/10.1109/ACCESS.2026.3682652) (see [Related publications](#related-publications)).
+
+## Knowledge graph evaluation
+
+`CREvaluator.knowledge_graph` covers link prediction (MR, MRR, Hits@1/3/10, raw and filtered, for head, tail, and relation prediction) and entity learning, i.e. results split by seen, emerging, and unseen entities:
+
+```python
+from CREvaluator.knowledge_graph import entity_learning_metrics, evaluate_link_prediction
+
+report = evaluate_link_prediction(
+    test_triples, score_fn=model_score, entities=entities, relations=relations,
+    known_triples=train + valid + test, targets=("head", "tail", "relation"), return_ranks=True,
+)
+split = entity_learning_metrics(test_triples, report["tail"]["filtered_ranks"], seen_entities=train_entities)
+print(report["entity"]["filtered_mrr"], split["unseen"]["mrr"])
+```
+
+## Semantic reliability
+
+`CREvaluator.semantic_reliability` checks whether predictions can be trusted beyond accuracy:
+
+```python
+from CREvaluator.semantic_reliability import (
+    expected_calibration_error, hallucination_report, self_consistency, validate_triples,
+)
+
+shacl = validate_triples(predicted_triples, "shapes.ttl", entity_types=types)   # pip install "crevaluator[semantic]"
+cats = hallucination_report(predictions, references, schema=relations,
+                            canonical={"founder": "founded by"}, inverse={"parent of": "child of"})
+print(shacl.violation_rate, cats["resolved_accuracy"], cats["hallucination_rate"])
+print(expected_calibration_error(confidences, correct), self_consistency(sampled_answers))
+```
+
+It includes SHACL validation, schema categories (correct, canonical synonym, inverse, in-schema error, out-of-schema hallucination), consistency (agreement, self-consistency, checkpoint stability, functional and inverse constraints), and uncertainty (ECE, Brier score, entropy, mutual information). `plot_ranking_metrics`, `plot_reliability_diagram`, and `plot_prediction_categories` in `CREvaluator.viz` visualize the results.
 
 ## Tutorials
 

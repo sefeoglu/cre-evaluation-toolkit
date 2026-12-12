@@ -193,12 +193,17 @@ def _key(triple: Triple, target: str) -> tuple:
     return {"head": (r, t), "relation": (h, t), "tail": (h, r)}[target]
 
 
-def _summarise(raw: dict[str, list], filtered: dict[str, list], ks: Sequence[int]) -> dict[str, dict]:
+def _summarise(
+    raw: dict[str, list], filtered: dict[str, list], ks: Sequence[int], return_ranks: bool = False
+) -> dict[str, dict]:
     report: dict[str, dict] = {}
     for target in raw:
         metrics = ranking_metrics(raw[target], ks)
         metrics.update({f"filtered_{name}": value for name, value in ranking_metrics(filtered[target], ks).items()})
         metrics["count"] = len(raw[target])
+        if return_ranks:
+            metrics["ranks"] = list(raw[target])
+            metrics["filtered_ranks"] = list(filtered[target])
         report[target] = metrics
     if "head" in raw and "tail" in raw:
         both_raw = raw["head"] + raw["tail"]
@@ -221,6 +226,7 @@ def evaluate_link_prediction(
     ks: Sequence[int] = (1, 3, 10),
     tie_breaking: str = "realistic",
     higher_is_better: bool = True,
+    return_ranks: bool = False,
 ) -> dict[str, dict]:
     """Evaluate a triple-scoring model on head, tail, and/or relation prediction.
 
@@ -235,7 +241,10 @@ def evaluate_link_prediction(
     Returns one dict per target (``"head"``, ``"tail"``, ``"relation"``) and,
     when both head and tail are evaluated, ``"entity"`` (their combination, the
     usual headline number). Each dict holds ``mr``, ``mrr``, ``hits@k``, the
-    same keys prefixed with ``filtered_``, and ``count``.
+    same keys prefixed with ``filtered_``, and ``count``. With
+    ``return_ranks=True``, each per-target dict also holds ``ranks`` and
+    ``filtered_ranks`` (one per test triple, in order), e.g. for
+    :func:`CREvaluator.knowledge_graph.entity_learning_metrics`.
     """
     chosen = _check_targets(targets)
     if "relation" in chosen and not relations:
@@ -273,7 +282,7 @@ def evaluate_link_prediction(
             options = {"tie_breaking": tie_breaking, "higher_is_better": higher_is_better}
             raw[target].append(rank_of_target(scores, target_index, **options))
             filtered[target].append(rank_of_target(scores, target_index, filter_indices=filter_indices, **options))
-    return _summarise(raw, filtered, ks)
+    return _summarise(raw, filtered, ks, return_ranks)
 
 
 def evaluate_ranked_predictions(
@@ -284,6 +293,7 @@ def evaluate_ranked_predictions(
     known_triples: Iterable[Triple] | None = None,
     num_candidates: int | None = None,
     ks: Sequence[int] = (1, 3, 10),
+    return_ranks: bool = False,
 ) -> dict[str, dict]:
     """Evaluate ordered predictions (e.g. LLM or beam-search outputs).
 
@@ -307,7 +317,7 @@ def evaluate_ranked_predictions(
                 ranked, answer, known_true=known[target].get(_key(triple, target), ()), num_candidates=num_candidates
             )
         )
-    return _summarise(raw, filtered, ks)
+    return _summarise(raw, filtered, ks, return_ranks)
 
 
 __all__ = [

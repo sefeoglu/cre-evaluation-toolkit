@@ -28,5 +28,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install ".[test,huggingface]"
-      - run: python -m pytest tests/test_integrations.py tests/test_cl_regularizers.py tests/test_memory_replay.py
+      - run: python -m pip install ".[test,huggingface,semantic]"
+      - run: python -m pytest tests

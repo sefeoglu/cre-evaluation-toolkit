@@ -31,6 +31,9 @@ features are installed as extras:
       - PyTorch, ``transformers``, and ``accelerate`` for the Hugging Face
         integration, the :doc:`cl_regularizers`, and the model-based parts of
         :doc:`memory_replay`.
+    * - ``pip install "crevaluator[semantic]"``
+      - ``rdflib`` and ``pyshacl`` for SHACL validation in
+        :doc:`semantic_reliability`.
     * - ``pip install "crevaluator[notebooks]"``
       - Jupyter plus the above, to run the :doc:`tutorials`.
 
@@ -44,5 +47,5 @@ Development install
 
     git clone https://github.com/sefeoglu/cre-evaluation-toolkit.git
     cd cre-evaluation-toolkit
-    pip install -e ".[test,huggingface]"
+    pip install -e ".[test,huggingface,semantic]"
     python -m pytest tests
