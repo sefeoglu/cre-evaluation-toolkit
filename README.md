@@ -20,10 +20,12 @@ CREvaluator is a lightweight library for measuring performance across sequential
 
 - [Installation](#installation)
 - [Quickstart](#quickstart)
+- [Visualization](#visualization)
+- [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration)
+- [Tutorials](#tutorials)
 - [Metric conventions](#metric-conventions)
 - [Citation](#citation)
 - [License](#license)
-- [Visualization](#visualization)
 
 ## Installation
 
@@ -108,6 +110,66 @@ plt.show()
 ```
 
 Matplotlib is included in the package requirements. Passing an existing Matplotlib `Axes` object lets you compose plots into custom layouts.
+
+## PyTorch and Hugging Face integration
+
+`ContinualEvaluator` fills the accuracy matrix while you train, one checkpoint at a time. Framework helpers are optional extras:
+
+```bash
+pip install "crevaluator[torch]"        # PyTorch
+pip install "crevaluator[huggingface]"  # transformers.Trainer
+```
+
+**PyTorch**: score a model on every task's `DataLoader` after each training stage:
+
+```python
+from CREvaluator.integrations import ContinualEvaluator
+from CREvaluator.integrations.pytorch import evaluate_tasks
+
+baselines = evaluate_tasks(model, test_loaders)          # untrained model, for FWT
+evaluator = ContinualEvaluator(len(test_loaders), baseline_accuracies=baselines)
+
+for task_id, train_loader in enumerate(train_loaders):
+    train(model, train_loader)
+    evaluate_tasks(model, test_loaders, evaluator=evaluator, checkpoint=task_id)
+
+print(evaluator.summary())
+evaluator.save_json("results/run.json")
+```
+
+Batches may be `(inputs, labels)` tuples or dicts with a `labels` key; model outputs may be tensors or objects exposing `.logits`.
+
+**Hugging Face**: use a `transformers.Trainer` directly:
+
+```python
+from transformers import Trainer
+from CREvaluator.integrations import ContinualEvaluator
+from CREvaluator.integrations.huggingface import compute_metrics_fn, evaluate_tasks
+
+trainer = Trainer(model=model, args=args, compute_metrics=compute_metrics_fn())
+baselines = evaluate_tasks(trainer, eval_datasets)
+evaluator = ContinualEvaluator(len(eval_datasets), baseline_accuracies=baselines)
+
+for task_id, train_dataset in enumerate(train_datasets):
+    trainer.train_dataset = train_dataset
+    trainer.train()
+    evaluate_tasks(trainer, eval_datasets, evaluator=evaluator, checkpoint=task_id)
+```
+
+## Tutorials
+
+Jupyter notebooks in [`notebooks/`](notebooks/) run on CPU with no downloads:
+
+| Notebook | Topic |
+| --- | --- |
+| [01_getting_started](notebooks/01_getting_started.ipynb) | Accuracy matrix, metrics, plots, `ContinualEvaluator` |
+| [02_pytorch_continual_learning](notebooks/02_pytorch_continual_learning.ipynb) | Fine-tuning vs. experience replay in PyTorch |
+| [03_huggingface_trainer](notebooks/03_huggingface_trainer.ipynb) | Evaluating a `transformers.Trainer` across tasks |
+
+```bash
+pip install -e ".[notebooks]"
+jupyter notebook notebooks/
+```
 
 ## Metric conventions
 

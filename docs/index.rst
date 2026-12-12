@@ -56,6 +56,11 @@ Features
 * Plotting helpers for accuracy-matrix heatmaps, learning curves, and summary
   charts with Matplotlib.
 
+* PyTorch and Hugging Face ``transformers`` integrations that fill the accuracy
+  matrix during training (see :doc:`integrations`).
+
+* Jupyter notebook tutorials (see :doc:`tutorials`).
+
 Contents
 --------
 
@@ -66,6 +71,8 @@ Contents
     metrics
     conventions
     viz
+    integrations
+    tutorials
     citation
 
 Indices and tables
