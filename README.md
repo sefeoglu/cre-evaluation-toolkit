@@ -3,11 +3,12 @@
     <h1>CREvaluator</h1>
     <p>Continual learning evaluation metrics for Python</p>
     <p>
-        <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white"></a>
-        <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
-        <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-426A8C.svg">
-        <img alt="Development status: alpha" src="https://img.shields.io/badge/status-alpha-C47A32.svg">
+        <a href="https://pypi.org/project/crevaluator/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/crevaluator?color=426A8C"></a>
+        <a href="https://pypi.org/project/crevaluator/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/crevaluator?logo=python&logoColor=white"></a>
+        <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/sefeoglu/cre-evaluation-toolkit/actions/workflows/tests.yml/badge.svg"></a>
         <a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><img alt="Documentation Status" src="https://readthedocs.org/projects/crevaluator-continual-learning-evaluation-metrics-for-python/badge/?version=latest"></a>
+        <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
+        <img alt="Development status: alpha" src="https://img.shields.io/badge/status-alpha-C47A32.svg">
     </p>
     <p><a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><b>Documentation</b></a></p>
 </div>
@@ -30,18 +31,30 @@ The memory-replay and regularization components implement methods from our paper
 - [Semantic reliability](#semantic-reliability)
 - [Tutorials](#tutorials)
 - [Metric conventions](#metric-conventions)
+- [Development](#development)
+- [Troubleshooting](#troubleshooting)
 - [Citation](#citation)
 - [License](#license)
 
 ## Installation
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. The core install needs only NumPy, scikit-learn, and Matplotlib:
 
 ```bash
 pip install crevaluator
 ```
 
-To get the latest development version straight from GitHub:
+Heavier features are optional extras, so you install only what you use:
+
+| Command | Adds | Use it for |
+| --- | --- | --- |
+| `pip install "crevaluator[torch]"` | PyTorch | `integrations.pytorch`, pure-PyTorch KG models (TransE, RotatE, GCN, GAT, ...) |
+| `pip install "crevaluator[huggingface]"` | PyTorch, `transformers`, `accelerate` | `Trainer` integration, EWC/MAS/SI regularizers, memory replay |
+| `pip install "crevaluator[kge]"` | PyTorch, PyKEEN | Any PyKEEN KG embedding model with CREvaluator metrics |
+| `pip install "crevaluator[semantic]"` | `rdflib`, `pyshacl` | SHACL validation in semantic reliability |
+| `pip install "crevaluator[notebooks]"` | Jupyter and the Hugging Face stack | Running the [tutorials](#tutorials) |
+
+Install several at once with `pip install "crevaluator[huggingface,semantic,kge]"`. To get the latest development version from GitHub:
 
 ```bash
 pip install "git+https://github.com/sefeoglu/cre-evaluation-toolkit.git"
@@ -49,29 +62,43 @@ pip install "git+https://github.com/sefeoglu/cre-evaluation-toolkit.git"
 
 ## Quickstart
 
-Pass a square matrix to `ContinualLearningMetrics`. Each row is an evaluation checkpoint after learning a task; each column is an evaluation task. Scores are fractions from 0 to 1.
+Everything below runs as written after `pip install crevaluator`.
+
+**1. Compute metrics from an accuracy matrix.** Each row is an evaluation checkpoint after learning a task; each column is an evaluation task. Scores are fractions from 0 to 1.
 
 ```python
 from CREvaluator.metrics import ContinualLearningMetrics
 
 accuracies = [
-        [0.80, 0.35, 0.25],  # after task 1; future-task scores support FWT
-        [0.68, 0.75, 0.40],  # after task 2
-        [0.61, 0.70, 0.82],  # after task 3
+    [0.80, 0.35, 0.25],  # after task 1; future-task scores support FWT
+    [0.68, 0.75, 0.40],  # after task 2
+    [0.61, 0.70, 0.82],  # after task 3
 ]
-baselines = [0.10, 0.20, 0.30]
+baselines = [0.10, 0.20, 0.30]   # untrained-model score per task, needed for FWT
 
-metrics = ContinualLearningMetrics(
-        accuracies,
-        baseline_accuracies=baselines,
-)
-report = metrics.summary()
-print(report["average_accuracy"])
-print(report["backward_transfer"])
-print(report["forward_transfer"])
+report = ContinualLearningMetrics(accuracies, baseline_accuracies=baselines).summary()
+print(report["average_accuracy"])    # 0.71
+print(report["backward_transfer"])   # -0.12  (negative = forgetting)
+print(report["forward_transfer"])    # 0.125
 ```
 
-The summary includes final and per-checkpoint average accuracy, normalized AUC, learning accuracy, backward transfer, average forgetting, and forward transfer. Forward transfer requires one baseline accuracy per task. A one-task sequence has no transfer, forgetting, or multi-checkpoint AUC; those summary values are `None`.
+The summary also has `average_accuracy_curve`, `area_under_curve`, `learning_accuracy`, and `average_forgetting`. A one-task sequence has no transfer, forgetting, or multi-checkpoint AUC; those values are `None`. Definitions are in [Metric conventions](#metric-conventions).
+
+**2. Fill the matrix while you train.** `ContinualEvaluator` records one checkpoint at a time and saves to JSON, with any framework:
+
+```python
+from CREvaluator.integrations import ContinualEvaluator
+
+evaluator = ContinualEvaluator(number_of_tasks=3, baseline_accuracies=baselines)
+for checkpoint in range(3):
+    # ... train on task `checkpoint`, then score the model on every task ...
+    evaluator.record_checkpoint(checkpoint, accuracies[checkpoint])
+
+print(evaluator.summary()["average_accuracy"])
+evaluator.save_json("results/run.json")              # ContinualEvaluator.load_json(...) restores it
+```
+
+Ready-made loops for PyTorch and Hugging Face are in [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration).
 
 Standalone metrics remain available from their modules:
 
@@ -79,6 +106,7 @@ Standalone metrics remain available from their modules:
 from CREvaluator.metrics.precision import precision
 from CREvaluator.metrics.recall import recall
 
+y_true, y_pred = ["a", "b", "a", "c"], ["a", "b", "c", "c"]
 macro_precision = precision(y_true, y_pred)
 macro_recall = recall(y_true, y_pred)
 ```
@@ -316,6 +344,53 @@ jupyter notebook notebooks/
 | Head / tail / relation prediction | Predicting the subject, object, or predicate of a triple. |
 
 For FWT, provide pre-learning scores in the matrix cells for future tasks and pass the corresponding baseline scores as `baseline_accuracies`. Use `None` only for matrix cells that were not evaluated.
+
+## Development
+
+```bash
+git clone https://github.com/sefeoglu/cre-evaluation-toolkit.git
+cd cre-evaluation-toolkit
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[test,huggingface,semantic,kge]"
+python -m pytest tests
+```
+
+Tests for an optional dependency are skipped when its extra is not installed, so `pip install -e ".[test]"` runs the core suite. CI runs it on Python 3.10 to 3.14, plus a job with PyTorch, `transformers`, SHACL, and PyKEEN.
+
+| Path | Contents |
+| --- | --- |
+| `CREvaluator/metrics/` | Accuracy-matrix metrics, standalone metrics, link-prediction metrics |
+| `CREvaluator/integrations/` | `ContinualEvaluator`, PyTorch, Hugging Face, and PyKEEN helpers |
+| `CREvaluator/cl_regularizers/` | EWC, MAS, SI trainers |
+| `CREvaluator/memory_replay/` | Sample selection, episodic memory, replay data and metrics |
+| `CREvaluator/knowledge_graph/` | Entity learning and KG embedding/GNN models |
+| `CREvaluator/semantic_reliability/` | SHACL, schema categories, consistency, calibration |
+| `CREvaluator/viz/` | Matplotlib plots |
+| `tests/`, `docs/`, `notebooks/`, `examples/` | Tests, Sphinx docs, tutorials, runnable scripts |
+
+Guidelines for changes:
+
+- Add tests in `tests/` next to the feature, and skip them with `unittest.skipUnless` when they need an optional package.
+- Keep optional dependencies out of the core import path: import them inside the submodule that needs them and raise an `ImportError` that names the extra to install.
+- Update the matching page in `docs/` and check it builds without warnings:
+
+```bash
+pip install -e ".[docs]"
+python -m sphinx -W -b html docs docs/_build/html
+```
+
+**Releasing.** Bump `__version__` in `CREvaluator/__init__.py` and the version in `CITATION.cff`, `docs/citation.rst`, and the BibTeX entry below; commit; tag that commit `vX.Y.Z`; then publish a GitHub release. The PyPI workflow refuses to publish if the tag does not match `__version__`.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `ImportError` mentioning `crevaluator[...]` | Install the named extra, e.g. `pip install "crevaluator[kge]"`. |
+| `forward_transfer` is `None` | Pass `baseline_accuracies` (one score per task) and fill the future-task cells of the matrix. |
+| Matrix rejected | It must be square: one row per checkpoint, one column per task. Use `None` only for cells you did not evaluate. |
+| Accuracy above 1 | Scores are fractions in [0, 1], not percentages. |
+| Mean rank in a `ContinualEvaluator` | Record MRR or Hits@k instead; mean rank is not bounded by 1. |
+| PyKEEN continual training | Build one `build_vocabulary(...)` over all tasks (train and test) so every task shares an id space. |
 
 ## Citation
 
