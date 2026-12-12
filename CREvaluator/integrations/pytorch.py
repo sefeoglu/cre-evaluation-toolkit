@@ -71,12 +71,17 @@ def predict(
     *,
     device: str | torch.device | None = None,
     label_key: str | None = None,
+    shift_labels: bool = False,
 ) -> tuple[list[Any], list[Any]]:
     """Run ``model`` over ``dataloader`` and return ``(y_true, y_pred)`` lists.
 
     Batches may be ``(inputs, labels)`` tuples or dicts (Hugging Face style)
     containing a label key such as ``"labels"``. Predictions are the argmax
-    over the last dimension of the model logits.
+    over the last dimension of the model logits. Sequence models give one
+    prediction per labelled token.
+
+    Set ``shift_labels=True`` for decoder-only (causal) language models, whose
+    logits at position ``t`` predict the label at ``t + 1``.
     """
     device = torch.device(device) if device is not None else None
     was_training = model.training
@@ -88,8 +93,12 @@ def predict(
             for batch in dataloader:
                 inputs, labels = _split_batch(batch, label_key)
                 logits = _logits(_call(model, _move(inputs, device)))
-                y_pred.extend(logits.argmax(dim=-1).reshape(-1).cpu().tolist())
-                y_true.extend(torch.as_tensor(labels).reshape(-1).cpu().tolist())
+                predicted = logits.argmax(dim=-1).cpu()
+                labels = torch.as_tensor(labels).cpu()
+                if shift_labels:
+                    predicted, labels = predicted[..., :-1], labels[..., 1:]
+                y_pred.extend(predicted.reshape(-1).tolist())
+                y_true.extend(labels.reshape(-1).tolist())
     finally:
         model.train(was_training)
     return y_true, y_pred
@@ -102,13 +111,18 @@ def accuracy(
     device: str | torch.device | None = None,
     label_key: str | None = None,
     ignore_index: int | None = -100,
+    shift_labels: bool = False,
 ) -> float:
-    """Return classification accuracy of ``model`` on ``dataloader``.
+    """Return accuracy of ``model`` on ``dataloader``.
 
-    Labels equal to ``ignore_index`` (``-100`` by default, the PyTorch and
-    Hugging Face convention) are excluded.
+    For classifiers this is per-example accuracy; for Seq2Seq or causal LMs it
+    is teacher-forced token accuracy (use ``shift_labels=True`` for causal
+    LMs). Labels equal to ``ignore_index`` (``-100`` by default, the PyTorch
+    and Hugging Face convention) are excluded.
     """
-    y_true, y_pred = predict(model, dataloader, device=device, label_key=label_key)
+    y_true, y_pred = predict(
+        model, dataloader, device=device, label_key=label_key, shift_labels=shift_labels
+    )
     pairs = [(t, p) for t, p in zip(y_true, y_pred) if ignore_index is None or t != ignore_index]
     if not pairs:
         raise ValueError("No labelled examples found in dataloader")
@@ -123,6 +137,7 @@ def evaluate_tasks(
     checkpoint: int | None = None,
     device: str | torch.device | None = None,
     label_key: str | None = None,
+    shift_labels: bool = False,
 ) -> list[float]:
     """Evaluate ``model`` on every task's dataloader.
 
@@ -133,7 +148,9 @@ def evaluate_tasks(
         raise ValueError("Pass both evaluator and checkpoint, or neither")
 
     def score(task: int) -> float:
-        return accuracy(model, dataloaders[task], device=device, label_key=label_key)
+        return accuracy(
+            model, dataloaders[task], device=device, label_key=label_key, shift_labels=shift_labels
+        )
 
     if evaluator is not None:
         if len(dataloaders) != evaluator.number_of_tasks:

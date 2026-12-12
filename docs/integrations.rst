@@ -74,5 +74,53 @@ Hugging Face transformers
         trainer.train()
         evaluate_tasks(trainer, eval_datasets, evaluator=evaluator, checkpoint=task_id)
 
+Seq2Seq and decoder-only models
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The same helpers work for encoder-decoder models (T5, BART, ...) and
+decoder-only causal language models (GPT-2, Llama, ...). The model type is
+detected automatically (override with ``task_type="seq2seq"`` or
+``"causal_lm"``).
+
+**Teacher-forced accuracy.** ``evaluate_tasks`` scores token accuracy over
+labelled positions (``-100`` labels, such as prompt tokens, are skipped). For
+causal LMs, predictions are shifted so position ``t`` is compared with label
+``t + 1``. Pass ``level="sequence"`` to count a sequence as correct only if all
+its labelled tokens are. For ``compute_metrics`` during training, pass the task
+type explicitly and keep memory low with ``argmax_logits``:
+
+.. code-block:: python
+
+    from CREvaluator.integrations.huggingface import argmax_logits, compute_metrics_fn
+
+    trainer = Trainer(
+        model=model, args=args,
+        compute_metrics=compute_metrics_fn(task_type="causal_lm"),  # or "seq2seq"
+        preprocess_logits_for_metrics=argmax_logits,
+    )
+
+**Generation accuracy.** For generative tasks (for example, producing a
+relation label or triple as text), score what the model actually generates.
+Each task is a ``(prompts, references)`` pair:
+
+.. code-block:: python
+
+    from CREvaluator.integrations.huggingface import evaluate_generation_tasks
+
+    eval_tasks = [(prompts_task1, references_task1), (prompts_task2, references_task2)]
+    evaluate_generation_tasks(
+        trainer.model, tokenizer, eval_tasks,
+        evaluator=evaluator, checkpoint=task_id,
+        max_new_tokens=16, batch_size=16,
+    )
+
+Decoder-only prompts are left-padded and the prompt is stripped from the
+decoded output. The default score is normalized exact match; pass
+``score_fn=lambda prediction, reference: ...`` (returning a value in ``[0, 1]``)
+for custom matching.
+
+For plain PyTorch loops with causal LMs, use
+``CREvaluator.integrations.pytorch.evaluate_tasks(..., shift_labels=True)``.
+
 .. automodule:: CREvaluator.integrations.huggingface
-    :members: compute_metrics_fn, trainer_accuracy, evaluate_tasks
+    :members: resolve_task_type, argmax_logits, compute_metrics_fn, trainer_accuracy, evaluate_tasks, generate_predictions, generation_accuracy, evaluate_generation_tasks, exact_match, normalize_text

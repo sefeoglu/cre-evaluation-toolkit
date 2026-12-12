@@ -59,6 +59,10 @@ Features
 * PyTorch and Hugging Face ``transformers`` integrations that fill the accuracy
   matrix during training (see :doc:`integrations`).
 
+* EWC, MAS, and SI regularizers as drop-in Hugging Face ``Trainer`` /
+  ``Seq2SeqTrainer`` replacements for classifiers, Seq2Seq, and decoder-only
+  models (see :doc:`cl_regularizers`).
+
 * Jupyter notebook tutorials (see :doc:`tutorials`).
 
 Contents
@@ -72,6 +76,7 @@ Contents
     conventions
     viz
     integrations
+    cl_regularizers
     tutorials
     citation
 

@@ -22,6 +22,7 @@ CREvaluator is a lightweight library for measuring performance across sequential
 - [Quickstart](#quickstart)
 - [Visualization](#visualization)
 - [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration)
+- [Continual-learning regularizers](#continual-learning-regularizers)
 - [Tutorials](#tutorials)
 - [Metric conventions](#metric-conventions)
 - [Citation](#citation)
@@ -155,6 +156,34 @@ for task_id, train_dataset in enumerate(train_datasets):
     trainer.train()
     evaluate_tasks(trainer, eval_datasets, evaluator=evaluator, checkpoint=task_id)
 ```
+
+**Seq2Seq and decoder-only models**: the same `evaluate_tasks` gives teacher-forced token accuracy for T5/BART-style and GPT/Llama-style models (causal-LM labels are shifted automatically). To score generated text instead, use `evaluate_generation_tasks` with `(prompts, references)` per task:
+
+```python
+from CREvaluator.integrations.huggingface import evaluate_generation_tasks
+
+evaluate_generation_tasks(
+    trainer.model, tokenizer,
+    [(prompts_task1, refs_task1), (prompts_task2, refs_task2)],
+    evaluator=evaluator, checkpoint=task_id, max_new_tokens=16,
+)
+```
+
+## Continual-learning regularizers
+
+`CREvaluator.cl_regularizers` provides **EWC**, **MAS**, and **SI** as drop-in replacements for Hugging Face `Trainer` (classifiers, decoder-only LMs) and `Seq2SeqTrainer` (encoder-decoder models). Train on a task, then call `consolidate()` before the next one:
+
+```python
+from CREvaluator.cl_regularizers import EWCTrainer   # or MASTrainer, SITrainer, EWCSeq2SeqTrainer, ...
+
+trainer = EWCTrainer(model=model, args=args, ewc_lambda=0.4)
+for task_id, train_set in enumerate(train_sets):
+    trainer.train_dataset = train_set
+    trainer.train()
+    trainer.consolidate()
+```
+
+Only trainable parameters are regularized, so PEFT/LoRA models work too. `EWCMixin`, `MASMixin`, and `SIMixin` add the same behaviour to your own `Trainer` subclasses.
 
 ## Tutorials
 
