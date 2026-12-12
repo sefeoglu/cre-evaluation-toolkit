@@ -5,7 +5,7 @@
     <p>
         <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white"></a>
         <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
-        <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-426A8C.svg">
+        <img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-426A8C.svg">
         <img alt="Development status: alpha" src="https://img.shields.io/badge/status-alpha-C47A32.svg">
         <a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><img alt="Documentation Status" src="https://readthedocs.org/projects/crevaluator-continual-learning-evaluation-metrics-for-python/badge/?version=latest"></a>
     </p>
@@ -194,7 +194,7 @@ If you use CREvaluator in research, cite the software and include the version us
     author  = {Efeoglu, Sefika},
     title   = {CREvaluator: Continual Learning Evaluation Metrics},
     year    = {2025},
-    version = {0.1.0},
+    version = {0.1.1},
     url     = {https://github.com/sefeoglu/cre-evaluation-toolkit}
 }
 ```
