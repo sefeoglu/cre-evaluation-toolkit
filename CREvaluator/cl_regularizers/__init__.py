@@ -12,6 +12,10 @@ All trainers share the same workflow: ``train()`` on a task, then
 ``consolidate()`` before moving to the next one.
 
 Requires PyTorch and transformers: ``pip install "crevaluator[huggingface]"``.
+
+Reference: S. Efeoglu and A. Paschke. "SHACL-Based Symbolic Memory for
+Continual Relation Extraction and Hallucination Resolution." Journal of Web
+Semantics, 2026. https://doi.org/10.1016/j.websem.2026.100892
 """
 
 from ._base import accumulate_importance, freeze_old_params, quadratic_penalty, snapshot_params

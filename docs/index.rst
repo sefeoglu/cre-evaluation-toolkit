@@ -63,6 +63,9 @@ Features
   ``Seq2SeqTrainer`` replacements for classifiers, Seq2Seq, and decoder-only
   models (see :doc:`cl_regularizers`).
 
+* K-means memory replay for continual relation extraction with Seq2Seq and
+  decoder-only models (see :doc:`memory_replay`).
+
 * Jupyter notebook tutorials (see :doc:`tutorials`).
 
 Contents
@@ -77,6 +80,7 @@ Contents
     viz
     integrations
     cl_regularizers
+    memory_replay
     tutorials
     citation
 

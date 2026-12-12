@@ -5,7 +5,7 @@
     <p>
         <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white"></a>
         <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
-        <img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-426A8C.svg">
+        <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-426A8C.svg">
         <img alt="Development status: alpha" src="https://img.shields.io/badge/status-alpha-C47A32.svg">
         <a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><img alt="Documentation Status" src="https://readthedocs.org/projects/crevaluator-continual-learning-evaluation-metrics-for-python/badge/?version=latest"></a>
     </p>
@@ -13,6 +13,8 @@
 </div>
 
 CREvaluator is a lightweight library for measuring performance across sequential learning tasks. It provides a unified API for accuracy trajectories, transfer, forgetting, and additional classification and regression metrics.
+
+The memory-replay and regularization components implement methods from our papers in [IEEE Access](https://doi.org/10.1109/ACCESS.2026.3682652) (memory replay) and the [Journal of Web Semantics](https://doi.org/10.1016/j.websem.2026.100892) (EWC/MAS/SI regularizers); see [Related publications](#related-publications).
 
 📖 **Full documentation:** <https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/>
 
@@ -23,6 +25,7 @@ CREvaluator is a lightweight library for measuring performance across sequential
 - [Visualization](#visualization)
 - [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration)
 - [Continual-learning regularizers](#continual-learning-regularizers)
+- [Memory replay](#memory-replay)
 - [Tutorials](#tutorials)
 - [Metric conventions](#metric-conventions)
 - [Citation](#citation)
@@ -183,17 +186,32 @@ for task_id, train_set in enumerate(train_sets):
     trainer.consolidate()
 ```
 
-Only trainable parameters are regularized, so PEFT/LoRA models work too. `EWCMixin`, `MASMixin`, and `SIMixin` add the same behaviour to your own `Trainer` subclasses.
+Only trainable parameters are regularized, so PEFT/LoRA models work too. These regularizers were used in the [Journal of Web Semantics paper](https://doi.org/10.1016/j.websem.2026.100892) (see [Related publications](#related-publications)). `EWCMixin`, `MASMixin`, and `SIMixin` add the same behaviour to your own `Trainer` subclasses.
+
+## Memory replay
+
+`CREvaluator.memory_replay` provides experience replay for continual relation extraction with Seq2Seq (Flan-T5) and decoder-only (Llama, Mistral) models. It includes k-means selection of representative examples per relation, an episodic memory, completion-only tokenization for decoder-only models, and relation-label metrics:
+
+```python
+from CREvaluator.memory_replay import EpisodicMemory, mix_with_memory, select_samples
+
+memory = EpisodicMemory()
+for task, examples in enumerate(train_sets):
+    train(model, mix_with_memory(examples, memory.samples()))
+    memory.add(task, select_samples(model, tokenizer, examples, per_label=10, labels=relations[task]))
+```
+
+[`examples/memory_replay_cre.py`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/examples/memory_replay_cre.py) is a complete script (LoRA, 4-bit, mixed or sequential replay) that writes predictions, per-task metrics, and the CREvaluator accuracy matrix for each run. This memory-replay setup comes from the [IEEE Access paper](https://doi.org/10.1109/ACCESS.2026.3682652) (see [Related publications](#related-publications)).
 
 ## Tutorials
 
-Jupyter notebooks in [`notebooks/`](notebooks/) run on CPU with no downloads:
+Jupyter notebooks in [`notebooks/`](https://github.com/sefeoglu/cre-evaluation-toolkit/tree/master/notebooks) run on CPU with no downloads:
 
 | Notebook | Topic |
 | --- | --- |
-| [01_getting_started](notebooks/01_getting_started.ipynb) | Accuracy matrix, metrics, plots, `ContinualEvaluator` |
-| [02_pytorch_continual_learning](notebooks/02_pytorch_continual_learning.ipynb) | Fine-tuning vs. experience replay in PyTorch |
-| [03_huggingface_trainer](notebooks/03_huggingface_trainer.ipynb) | Evaluating a `transformers.Trainer` across tasks |
+| [01_getting_started](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/01_getting_started.ipynb) | Accuracy matrix, metrics, plots, `ContinualEvaluator` |
+| [02_pytorch_continual_learning](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/02_pytorch_continual_learning.ipynb) | Fine-tuning vs. experience replay in PyTorch |
+| [03_huggingface_trainer](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/03_huggingface_trainer.ipynb) | Evaluating a `transformers.Trainer` across tasks |
 
 ```bash
 pip install -e ".[notebooks]"
@@ -216,15 +234,41 @@ For FWT, provide pre-learning scores in the matrix cells for future tasks and pa
 
 ## Citation
 
-If you use CREvaluator in research, cite the software and include the version used. No DOI or separate publication is currently assigned.
+If you use CREvaluator in research, cite the software and include the version used. The software itself has no DOI yet.
 
 ```bibtex
 @software{efeoglu2025crevaluator,
     author  = {Efeoglu, Sefika},
     title   = {CREvaluator: Continual Learning Evaluation Metrics},
     year    = {2025},
-    version = {0.1.1},
+    version = {0.2.0},
     url     = {https://github.com/sefeoglu/cre-evaluation-toolkit}
+}
+```
+
+### Related publications
+
+The continual-learning methods in this library come from the following papers. Please also cite them if you use these components:
+
+- **Memory replay** (`CREvaluator.memory_replay`, `examples/memory_replay_cre.py`): S. Efeoglu, A. Paschke, and S. Schimmler. "Large Language Models for Continual Relation Extraction." *IEEE Access*, 2026. [doi:10.1109/ACCESS.2026.3682652](https://doi.org/10.1109/ACCESS.2026.3682652)
+- **Regularizers** (`CREvaluator.cl_regularizers`: EWC, MAS, SI): S. Efeoglu and A. Paschke. "SHACL-Based Symbolic Memory for Continual Relation Extraction and Hallucination Resolution." *Journal of Web Semantics*, 2026. [doi:10.1016/j.websem.2026.100892](https://doi.org/10.1016/j.websem.2026.100892)
+
+```bibtex
+@article{efeoglu2026llmcre,
+    author  = {Efeoglu, Sefika and Paschke, Adrian and Schimmler, Sonja},
+    title   = {Large Language Models for Continual Relation Extraction},
+    journal = {IEEE Access},
+    year    = {2026},
+    doi     = {10.1109/ACCESS.2026.3682652}
+}
+
+@article{efeoglu2026shacl,
+    author  = {Efeoglu, Sefika and Paschke, Adrian},
+    title   = {{SHACL}-Based Symbolic Memory for Continual Relation Extraction and Hallucination Resolution},
+    journal = {Journal of Web Semantics},
+    year    = {2026},
+    pages   = {100892},
+    doi     = {10.1016/j.websem.2026.100892}
 }
 ```
 

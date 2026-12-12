@@ -37,6 +37,17 @@ The penalty is applied only in training mode, so evaluation losses stay
 comparable, and it is counted once per optimizer step under gradient
 accumulation.
 
+Reference
+---------
+
+These regularizers were used for continual relation extraction in:
+
+    S. Efeoglu and A. Paschke. "SHACL-Based Symbolic Memory for Continual Relation Extraction and
+    Hallucination Resolution." *Journal of Web Semantics*, 2026.
+    `doi:10.1016/j.websem.2026.100892 <https://doi.org/10.1016/j.websem.2026.100892>`_
+
+See :doc:`citation` for BibTeX.
+
 Workflow
 --------
 

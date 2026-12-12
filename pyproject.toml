@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "CREvaluator"
 dynamic = ["version"]
-description = "Metrics for evaluating continual-learning experiments"
+description = "Continual-learning evaluation metrics, PyTorch/Hugging Face integrations, EWC/MAS/SI regularizers, and memory replay"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -25,6 +25,10 @@ keywords = [
     "forgetting",
     "pytorch",
     "huggingface",
+    "transformers",
+    "elastic weight consolidation",
+    "experience replay",
+    "relation extraction",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -35,7 +39,9 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
 ]
 
 [project.optional-dependencies]
@@ -56,3 +62,6 @@ version = { attr = "CREvaluator.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["CREvaluator", "CREvaluator.*"]
+
+[tool.setuptools.package-data]
+CREvaluator = ["py.typed"]
