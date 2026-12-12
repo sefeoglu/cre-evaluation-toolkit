@@ -5,7 +5,7 @@
     <p>
         <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white"></a>
         <a href="https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2A7A62.svg"></a>
-        <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-426A8C.svg">
+        <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-426A8C.svg">
         <img alt="Development status: alpha" src="https://img.shields.io/badge/status-alpha-C47A32.svg">
         <a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><img alt="Documentation Status" src="https://readthedocs.org/projects/crevaluator-continual-learning-evaluation-metrics-for-python/badge/?version=latest"></a>
     </p>
@@ -20,7 +20,6 @@ The memory-replay and regularization components implement methods from our paper
 
 ## Contents
 
-- [Architecture](#architecture)
 - [Installation](#installation)
 - [Quickstart](#quickstart)
 - [Visualization](#visualization)
@@ -33,17 +32,6 @@ The memory-replay and regularization components implement methods from our paper
 - [Metric conventions](#metric-conventions)
 - [Citation](#citation)
 - [License](#license)
-
-## Architecture
-
-<p align="center"><img src="https://raw.githubusercontent.com/sefeoglu/cre-evaluation-toolkit/master/docs/assets/architecture.svg" width="760" alt="CREvaluator architecture: Continual Learning, Knowledge Graph, and Semantic Reliability feeding unified evaluation and visualization"></p>
-
-| Pillar | What it measures | Module |
-| --- | --- | --- |
-| Continual learning | Accuracy, BWT/FWT, forgetting; EWC/MAS/SI regularizers and memory replay | `CREvaluator.metrics`, `CREvaluator.cl_regularizers`, `CREvaluator.memory_replay` |
-| Knowledge graph | MRR/Hits@K link prediction (head, tail, relation; raw and filtered), entity learning; TransE, RotatE, DistMult, ComplEx, GCN/R-GCN/GAT, and any PyKEEN model | `CREvaluator.knowledge_graph`, `CREvaluator.integrations.pykeen` |
-| Semantic reliability | SHACL validation, schema categories and hallucination, consistency, uncertainty and calibration | `CREvaluator.semantic_reliability` |
-| Unified evaluation & visualization | Accuracy-matrix tracking, PyTorch/Hugging Face integration, plots | `CREvaluator.integrations`, `CREvaluator.viz` |
 
 ## Installation
 
@@ -338,7 +326,7 @@ If you use CREvaluator in research, cite the software and include the version us
     author  = {Efeoglu, Sefika},
     title   = {CREvaluator: Continual Learning Evaluation Metrics},
     year    = {2026},
-    version = {0.2.0},
+    version = {0.3.0},
     url     = {https://github.com/sefeoglu/cre-evaluation-toolkit}
 }
 ```

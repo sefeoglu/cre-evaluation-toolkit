@@ -19,6 +19,9 @@ Install the extra you need::
       ``Seq2SeqTrainer`` replacements (Journal of Web Semantics, 2026).
     * :doc:`memory_replay`: k-means memory replay for continual relation
       extraction with Seq2Seq and decoder-only models (IEEE Access, 2026).
+    * :doc:`knowledge_graph`: KG embedding models (TransE, RotatE, R-GCN,
+      GAT, any PyKEEN model) evaluated with link-prediction metrics, via
+      :mod:`CREvaluator.integrations.pykeen`.
 
 Framework-agnostic tracker
 --------------------------

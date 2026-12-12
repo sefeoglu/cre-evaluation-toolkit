@@ -10,7 +10,7 @@ used.
         author  = {Efeoglu, Sefika},
         title   = {CREvaluator: Continual Learning Evaluation Metrics},
         year    = {2026},
-        version = {0.2.0},
+        version = {0.3.0},
         url     = {https://github.com/sefeoglu/cre-evaluation-toolkit}
     }
 

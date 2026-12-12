@@ -10,16 +10,10 @@ sequential learning tasks. It provides a unified API for accuracy
 trajectories, transfer, forgetting, and additional classification and
 regression metrics.
 
-Architecture
-------------
-
-.. image:: assets/architecture.svg
-    :alt: CREvaluator architecture: Continual Learning, Knowledge Graph, and Semantic Reliability feeding unified evaluation and visualization
-    :align: center
-
 * **Continual learning**: accuracy matrices, BWT/FWT, forgetting, plus EWC/MAS/SI
   regularizers and memory replay (:doc:`core`, :doc:`cl_regularizers`, :doc:`memory_replay`).
-* **Knowledge graph**: MRR/Hits@K link prediction and entity learning (:doc:`knowledge_graph`).
+* **Knowledge graph**: MRR/Hits@K link prediction, entity learning, and KG embedding
+  models such as TransE, RotatE, GAT, and any PyKEEN model (:doc:`knowledge_graph`).
 * **Semantic reliability**: SHACL validation, consistency, and uncertainty (:doc:`semantic_reliability`).
 * **Unified evaluation & visualization**: framework integrations and plots (:doc:`integrations`, :doc:`viz`).
 
@@ -61,6 +55,18 @@ Features
 
 * K-means memory replay for continual relation extraction with Seq2Seq and
   decoder-only models (see :doc:`memory_replay`).
+
+* Knowledge-graph link prediction (MR, MRR, Hits@1/3/10, raw and filtered, for
+  head, tail, and relation prediction) and entity learning (see
+  :doc:`knowledge_graph`).
+
+* KG embedding models trained and evaluated task by task: TransE, DistMult,
+  ComplEx, RotatE, and GCN/R-GCN/GAT in pure PyTorch, plus any
+  `PyKEEN <https://github.com/pykeen/pykeen>`_ model (see
+  :doc:`knowledge_graph`).
+
+* Semantic reliability: SHACL validation, schema categories and hallucination
+  checks, consistency, and calibration (see :doc:`semantic_reliability`).
 
 * Jupyter notebook tutorials (see :doc:`tutorials`).
 
