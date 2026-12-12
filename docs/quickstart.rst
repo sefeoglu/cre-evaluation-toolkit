@@ -41,6 +41,24 @@ Standalone metrics remain available from their modules (see :doc:`metrics`):
     macro_precision = precision(y_true, y_pred)
     macro_recall = recall(y_true, y_pred)
 
+Knowledge-graph link prediction
+-------------------------------
+
+MR, MRR, Hits@1/3/10 (raw and filtered) for head, tail, and relation
+prediction:
+
+.. code-block:: python
+
+    from CREvaluator.metrics.link_prediction import evaluate_link_prediction
+
+    report = evaluate_link_prediction(
+        test_triples, score_fn=model_score, entities=entities, relations=relations,
+        known_triples=train + valid + test, targets=("head", "tail", "relation"),
+    )
+    report["tail"]["filtered_mrr"]
+
+See :doc:`metrics` for details and ranked-list (generative) evaluation.
+
 JSON-backed BWT workflow
 ------------------------
 

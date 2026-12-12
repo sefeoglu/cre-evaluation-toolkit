@@ -81,6 +81,20 @@ macro_precision = precision(y_true, y_pred)
 macro_recall = recall(y_true, y_pred)
 ```
 
+Knowledge-graph link-prediction metrics (MR, MRR, Hits@1/3/10, raw and filtered, for head, tail, and relation prediction) are in `CREvaluator.metrics.link_prediction`:
+
+```python
+from CREvaluator.metrics.link_prediction import evaluate_link_prediction
+
+report = evaluate_link_prediction(
+    test_triples, score_fn=model_score, entities=entities, relations=relations,
+    known_triples=train + valid + test, targets=("head", "tail", "relation"),
+)
+print(report["tail"]["filtered_mrr"], report["entity"]["filtered_hits@10"])
+```
+
+For generative models that return ranked answer lists, use `evaluate_ranked_predictions`.
+
 The original JSON-backed BWT workflow is also supported:
 
 ```python
@@ -229,6 +243,11 @@ jupyter notebook notebooks/
 | Forgetting | Best prior post-learning accuracy minus final accuracy, reported per task and averaged. |
 | AUC | Trapezoidal area under the average-accuracy trajectory; normalized by default in the aggregate API. |
 | Additional metrics | Precision, recall, whole/seen/unseen-class accuracy, average error, RMSE, reward, and elapsed time. |
+| Mean Rank (MR) | Average rank of the correct entity among all candidates (lower is better). |
+| Mean Reciprocal Rank (MRR) | Average of `1 / rank` (higher is better). |
+| Hits@1 / @3 / @10 | Share of correct answers ranked first, or within the top three or ten predictions. |
+| Filtered MRR (and filtered MR, Hits@k) | Ranking after removing other known true triples from the candidates. |
+| Head / tail / relation prediction | Predicting the subject, object, or predicate of a triple. |
 
 For FWT, provide pre-learning scores in the matrix cells for future tasks and pass the corresponding baseline scores as `baseline_accuracies`. Use `None` only for matrix cells that were not evaluated.
 

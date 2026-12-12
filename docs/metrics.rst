@@ -99,3 +99,47 @@ Time evaluator
 .. automodule:: CREvaluator.metrics.time_evaluator
     :members:
 
+Link prediction (knowledge graphs)
+----------------------------------
+
+Ranking metrics for knowledge-graph completion: Mean Rank (MR), Mean
+Reciprocal Rank (MRR), Hits@1/3/10, and their filtered variants, for head
+(subject), tail (object), and relation (predicate) prediction.
+
+.. code-block:: python
+
+    from CREvaluator.metrics.link_prediction import evaluate_link_prediction
+
+    report = evaluate_link_prediction(
+        test_triples,                      # [(head, relation, tail), ...]
+        score_fn=model_score,              # list of triples -> list of scores (higher = more plausible)
+        entities=all_entities,
+        relations=all_relations,
+        known_triples=train + valid + test,  # used for the filtered metrics
+        targets=("head", "tail", "relation"),
+    )
+    report["tail"]["filtered_mrr"], report["entity"]["filtered_hits@10"]
+
+For generative models that output a ranked list of answers (for example LLM
+beam outputs), use ``evaluate_ranked_predictions``:
+
+.. code-block:: python
+
+    from CREvaluator.metrics.link_prediction import evaluate_ranked_predictions
+
+    report = evaluate_ranked_predictions(
+        test_triples, ranked_tails, target="tail",
+        known_triples=train + valid + test, num_candidates=len(all_entities),
+    )
+
+Each target's result holds ``mr``, ``mrr``, ``hits@1``, ``hits@3``,
+``hits@10``, the same keys prefixed with ``filtered_``, and ``count``. When
+head and tail are both evaluated, ``"entity"`` combines them. Ties in scores
+use realistic ranking by default (the mean of the optimistic and pessimistic
+rank). MRR and Hits@k lie in [0, 1] and can be recorded in a
+:class:`~CREvaluator.integrations.ContinualEvaluator` to track forgetting
+across tasks; MR is unbounded and lower is better.
+
+.. automodule:: CREvaluator.metrics.link_prediction
+    :members:
+

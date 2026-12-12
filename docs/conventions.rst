@@ -19,6 +19,16 @@ Metric conventions
       - Best prior post-learning accuracy minus final accuracy, reported per task and averaged.
     * - AUC
       - Trapezoidal area under the average-accuracy trajectory; normalized by default in the aggregate API.
+    * - Mean Rank (MR)
+      - Average rank of the correct entity or relation among all candidates (1 = best); lower is better.
+    * - Mean Reciprocal Rank (MRR)
+      - Average of ``1 / rank``; in (0, 1], higher is better.
+    * - Hits@1 / Hits@3 / Hits@10
+      - Share of test triples whose correct answer is the first prediction, or within the top three or top ten.
+    * - Filtered MR / MRR / Hits@k
+      - The same metrics after removing other known true triples (train, validation, test) from the candidates.
+    * - Head / tail / relation prediction
+      - Rank candidates for the subject in ``(?, r, t)``, the object in ``(h, r, ?)``, or the predicate in ``(h, ?, t)``; ``entity`` combines head and tail.
 
 For FWT, provide pre-learning scores in the matrix cells for future tasks and
 pass the corresponding baseline scores as ``baseline_accuracies``. Use ``None``
