@@ -17,7 +17,7 @@ used.
 Related publications
 --------------------
 
-The continual-learning methods in this library come from the following
+The continual learning methods in this library come from the following
 papers. Please also cite them if you use these components.
 
 * **Memory replay** (:doc:`memory_replay`): S. Efeoglu, A. Paschke, and S. Schimmler. "Large Language Models for Continual Relation Extraction."

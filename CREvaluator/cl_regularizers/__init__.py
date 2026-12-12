@@ -1,4 +1,4 @@
-"""Regularization-based continual-learning methods for Hugging Face ``Trainer``.
+"""Regularization-based continual learning methods for Hugging Face ``Trainer``.
 
 Each method is a mixin plus ready-made ``Trainer`` and ``Seq2SeqTrainer``
 subclasses that add a quadratic penalty keeping important parameters close to

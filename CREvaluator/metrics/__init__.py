@@ -1,4 +1,4 @@
-"""Metrics for evaluating continual-learning experiments."""
+"""Metrics for evaluating continual learning experiments."""
 
 from .continual_learning import ContinualLearningMetrics
 

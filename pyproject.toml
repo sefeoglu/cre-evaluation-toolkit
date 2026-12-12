@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "CREvaluator"
 dynamic = ["version"]
-description = "Continual-learning evaluation metrics, PyTorch/Hugging Face integrations, EWC/MAS/SI regularizers, and memory replay"
+description = "Continual learning evaluation metrics, PyTorch/Hugging Face integrations, EWC/MAS/SI regularizers, and memory replay"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

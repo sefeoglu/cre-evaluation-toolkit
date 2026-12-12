@@ -1,4 +1,4 @@
-"""Shared utilities for parameter-regularization continual-learning methods."""
+"""Shared utilities for parameter-regularization continual learning methods."""
 
 from __future__ import annotations
 

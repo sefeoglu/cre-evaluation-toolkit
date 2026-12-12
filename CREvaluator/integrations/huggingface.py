@@ -1,4 +1,4 @@
-"""Hugging Face ``transformers`` helpers for continual-learning evaluation.
+"""Hugging Face ``transformers`` helpers for continual learning evaluation.
 
 Supports sequence classifiers, encoder-decoder (Seq2Seq) models such as T5 or
 BART, and decoder-only causal language models such as GPT-2 or Llama.

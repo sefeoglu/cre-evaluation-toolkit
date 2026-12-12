@@ -1,8 +1,8 @@
-Continual-learning regularizers
+Continual learning regularizers
 ===============================
 
 :mod:`CREvaluator.cl_regularizers` provides three regularization-based
-continual-learning methods as drop-in replacements for Hugging Face
+continual learning methods as drop-in replacements for Hugging Face
 ``Trainer`` and ``Seq2SeqTrainer``. They work with sequence classifiers,
 encoder-decoder (Seq2Seq) models such as T5 or BART, and decoder-only causal
 language models such as GPT-2 or Llama, including PEFT/LoRA models (only

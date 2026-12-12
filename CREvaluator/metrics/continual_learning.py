@@ -13,7 +13,7 @@ from .learning_accuracy import learning_accuracy as calculate_learning_accuracy
 
 
 class ContinualLearningMetrics:
-    """Calculate common continual-learning metrics from an accuracy matrix.
+    """Calculate common continual learning metrics from an accuracy matrix.
 
     Matrix rows are checkpoints after each task has been learned; columns are
     evaluation tasks. Cells for tasks not yet learned may be ``None``. Scores

@@ -24,7 +24,7 @@ The memory-replay and regularization components implement methods from our paper
 - [Quickstart](#quickstart)
 - [Visualization](#visualization)
 - [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration)
-- [Continual-learning regularizers](#continual-learning-regularizers)
+- [Continual learning regularizers](#continual-learning-regularizers)
 - [Memory replay](#memory-replay)
 - [Tutorials](#tutorials)
 - [Metric conventions](#metric-conventions)
@@ -172,7 +172,7 @@ evaluate_generation_tasks(
 )
 ```
 
-## Continual-learning regularizers
+## Continual learning regularizers
 
 `CREvaluator.cl_regularizers` provides **EWC**, **MAS**, and **SI** as drop-in replacements for Hugging Face `Trainer` (classifiers, decoder-only LMs) and `Seq2SeqTrainer` (encoder-decoder models). Train on a task, then call `consolidate()` before the next one:
 
@@ -248,7 +248,7 @@ If you use CREvaluator in research, cite the software and include the version us
 
 ### Related publications
 
-The continual-learning methods in this library come from the following papers. Please also cite them if you use these components:
+The continual learning methods in this library come from the following papers. Please also cite them if you use these components:
 
 - **Memory replay** (`CREvaluator.memory_replay`, `examples/memory_replay_cre.py`): S. Efeoglu, A. Paschke, and S. Schimmler. "Large Language Models for Continual Relation Extraction." *IEEE Access*, 2026. [doi:10.1109/ACCESS.2026.3682652](https://doi.org/10.1109/ACCESS.2026.3682652)
 - **Regularizers** (`CREvaluator.cl_regularizers`: EWC, MAS, SI): S. Efeoglu and A. Paschke. "SHACL-Based Symbolic Memory for Continual Relation Extraction and Hallucination Resolution." *Journal of Web Semantics*, 2026. [doi:10.1016/j.websem.2026.100892](https://doi.org/10.1016/j.websem.2026.100892)

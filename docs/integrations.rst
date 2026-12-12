@@ -12,7 +12,7 @@ Install the extra you need::
 
 .. seealso::
 
-    These evaluation helpers pair with the library's continual-learning
+    These evaluation helpers pair with the library's continual learning
     methods, which run on the same Hugging Face models:
 
     * :doc:`cl_regularizers`: EWC, MAS, and SI as drop-in ``Trainer`` /

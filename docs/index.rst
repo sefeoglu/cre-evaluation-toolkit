@@ -24,7 +24,7 @@ Get started with :doc:`installation` and the :doc:`quickstart`::
 Features
 --------
 
-* One object, all continual-learning metrics: average accuracy, AUC, learning
+* One object, all continual learning metrics: average accuracy, AUC, learning
   accuracy, backward/forward transfer, and forgetting from a single accuracy
   matrix.
 
@@ -70,7 +70,7 @@ Contents
 
 .. toctree::
     :maxdepth: 2
-    :caption: Continual-learning methods
+    :caption: Continual learning methods
 
     cl_regularizers
     memory_replay

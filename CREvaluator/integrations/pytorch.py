@@ -1,4 +1,4 @@
-"""PyTorch helpers for evaluating models on continual-learning tasks.
+"""PyTorch helpers for evaluating models on continual learning tasks.
 
 Requires ``torch``; install with ``pip install "crevaluator[torch]"``.
 """

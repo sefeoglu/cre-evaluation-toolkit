@@ -1,4 +1,4 @@
-"""Visualization helpers for continual-learning evaluation results."""
+"""Visualization helpers for continual learning evaluation results."""
 
 from collections.abc import Iterable, Sequence
 from pathlib import Path
@@ -21,7 +21,7 @@ def plot_accuracy_matrix(
     ax=None,
     cmap: str = "viridis",
 ):
-    """Plot a continual-learning accuracy matrix as a heatmap.
+    """Plot a continual learning accuracy matrix as a heatmap.
 
     Rows are learning checkpoints and columns are evaluation tasks. ``None``
     cells are left transparent in the heatmap.
@@ -97,7 +97,7 @@ def plot_average_accuracy_curve(
     return ax
 
 
-def plot_summary(summary: dict, *, title: str = "Continual-Learning Summary", ax=None):
+def plot_summary(summary: dict, *, title: str = "Continual Learning Summary", ax=None):
     """Plot scalar values from a metric summary as a bar chart."""
     plt = _axes_module()
     labels = (
