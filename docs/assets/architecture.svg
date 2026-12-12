@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" role="img" aria-labelledby="title desc">
+  <title id="title">CREvaluator architecture</title>
+  <desc id="desc">CREvaluator has three pillars: Continual Learning (accuracy, BWT/FWT, forgetting, regularizers and memory replay), Knowledge Graph (MRR/Hits@K, link prediction, entity learning), and Semantic Reliability (SHACL, consistency, uncertainty), all feeding a unified evaluation and visualization layer.</desc>
+  <style>
+    .frame { fill: #fbfbfb; stroke: #e4e4e7; stroke-width: 1.5; }
+    .accent { fill: #e3efec; stroke: #3f8f80; stroke-width: 3; }
+    .pillar { fill: #eceef1; stroke: #a4abba; stroke-width: 2.5; }
+    .link { stroke: #9a9a9a; stroke-width: 3; fill: none; }
+    .title { font: 700 44px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #111; }
+    .pillar-text { font: 700 30px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #111; }
+    .item { font: 400 24px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .bottom { font: 400 27px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #111; }
+    .sub { font: 400 16px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606a; }
+  </style>
+
+  <rect class="frame" x="8" y="8" width="944" height="644" rx="14"/>
+
+  <!-- Top: CREvaluator -->
+  <rect class="accent" x="315" y="30" width="330" height="96" rx="18"/>
+  <text class="title" x="480" y="93" text-anchor="middle">CREvaluator</text>
+
+  <!-- Connectors top -> pillars -->
+  <path class="link" d="M480 126 V176 M180 176 H780 M180 176 V214 M480 176 V214 M780 176 V214"/>
+
+  <!-- Pillars -->
+  <rect class="pillar" x="45" y="214" width="270" height="130" rx="16"/>
+  <text class="pillar-text" x="180" y="270" text-anchor="middle">Continual</text>
+  <text class="pillar-text" x="180" y="308" text-anchor="middle">Learning</text>
+
+  <rect class="pillar" x="345" y="214" width="270" height="130" rx="16"/>
+  <text class="pillar-text" x="480" y="270" text-anchor="middle">Knowledge</text>
+  <text class="pillar-text" x="480" y="308" text-anchor="middle">Graph</text>
+
+  <rect class="pillar" x="645" y="214" width="270" height="130" rx="16"/>
+  <text class="pillar-text" x="780" y="270" text-anchor="middle">Semantic</text>
+  <text class="pillar-text" x="780" y="308" text-anchor="middle">Reliability</text>
+
+  <!-- Items -->
+  <text class="item" x="180" y="386" text-anchor="middle">Accuracy</text>
+  <text class="item" x="180" y="422" text-anchor="middle">BWT / FWT</text>
+  <text class="item" x="180" y="458" text-anchor="middle">Forgetting</text>
+  <text class="sub" x="180" y="490" text-anchor="middle">EWC · MAS · SI · Memory replay</text>
+
+  <text class="item" x="480" y="386" text-anchor="middle">MRR / Hits@K</text>
+  <text class="item" x="480" y="422" text-anchor="middle">Link prediction</text>
+  <text class="item" x="480" y="458" text-anchor="middle">Entity learning</text>
+  <text class="sub" x="480" y="490" text-anchor="middle">Head · Tail · Relation · Filtered</text>
+
+  <text class="item" x="780" y="386" text-anchor="middle">SHACL</text>
+  <text class="item" x="780" y="422" text-anchor="middle">Consistency</text>
+  <text class="item" x="780" y="458" text-anchor="middle">Uncertainty</text>
+  <text class="sub" x="780" y="490" text-anchor="middle">Hallucination · ECE · Self-consistency</text>
+
+  <!-- Connectors items -> bottom -->
+  <path class="link" d="M180 510 V546 H780 V510 M480 510 V572"/>
+
+  <!-- Bottom: unified layer -->
+  <rect class="accent" x="230" y="572" width="500" height="64" rx="16"/>
+  <text class="bottom" x="480" y="613" text-anchor="middle">Unified Evaluation &amp; Visualization</text>
+</svg>

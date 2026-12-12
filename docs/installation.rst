@@ -34,6 +34,12 @@ features are installed as extras:
     * - ``pip install "crevaluator[semantic]"``
       - ``rdflib`` and ``pyshacl`` for SHACL validation in
         :doc:`semantic_reliability`.
+    * - ``pip install "crevaluator[kge]"``
+      - PyTorch and `PyKEEN <https://github.com/pykeen/pykeen>`_ for the
+        knowledge-graph embedding models in
+        :mod:`CREvaluator.integrations.pykeen` (TransE, RotatE, ...). The
+        pure-PyTorch models in :mod:`CREvaluator.knowledge_graph.models`
+        only need the ``torch`` extra.
     * - ``pip install "crevaluator[notebooks]"``
       - Jupyter plus the above, to run the :doc:`tutorials`.
 
@@ -47,5 +53,5 @@ Development install
 
     git clone https://github.com/sefeoglu/cre-evaluation-toolkit.git
     cd cre-evaluation-toolkit
-    pip install -e ".[test,huggingface,semantic]"
+    pip install -e ".[test,huggingface,semantic,kge]"
     python -m pytest tests

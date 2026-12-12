@@ -6,6 +6,7 @@ optional:
 
 * :mod:`CREvaluator.integrations.pytorch` (``pip install "crevaluator[torch]"``)
 * :mod:`CREvaluator.integrations.huggingface` (``pip install "crevaluator[huggingface]"``)
+* :mod:`CREvaluator.integrations.pykeen` (``pip install "crevaluator[kge]"``)
 """
 
 from .tracker import ContinualEvaluator

@@ -18,7 +18,7 @@ extensions = [
 autodoc_member_order = "bysource"
 autodoc_typehints = "description"
 # Optional framework integrations are documented without installing them.
-autodoc_mock_imports = ["torch", "transformers", "pyshacl", "rdflib"]
+autodoc_mock_imports = ["torch", "transformers", "pyshacl", "rdflib", "pykeen"]
 
 html_theme = "sphinx_rtd_theme"
 html_logo = "assets/crevaluator-logo.svg"

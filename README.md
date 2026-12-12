@@ -41,7 +41,7 @@ The memory-replay and regularization components implement methods from our paper
 | Pillar | What it measures | Module |
 | --- | --- | --- |
 | Continual learning | Accuracy, BWT/FWT, forgetting; EWC/MAS/SI regularizers and memory replay | `CREvaluator.metrics`, `CREvaluator.cl_regularizers`, `CREvaluator.memory_replay` |
-| Knowledge graph | MRR/Hits@K link prediction (head, tail, relation; raw and filtered), entity learning | `CREvaluator.knowledge_graph` |
+| Knowledge graph | MRR/Hits@K link prediction (head, tail, relation; raw and filtered), entity learning; TransE, RotatE, DistMult, ComplEx, GCN/R-GCN/GAT, and any PyKEEN model | `CREvaluator.knowledge_graph`, `CREvaluator.integrations.pykeen` |
 | Semantic reliability | SHACL validation, schema categories and hallucination, consistency, uncertainty and calibration | `CREvaluator.semantic_reliability` |
 | Unified evaluation & visualization | Accuracy-matrix tracking, PyTorch/Hugging Face integration, plots | `CREvaluator.integrations`, `CREvaluator.viz` |
 
@@ -244,6 +244,37 @@ report = evaluate_link_prediction(
 )
 split = entity_learning_metrics(test_triples, report["tail"]["filtered_ranks"], seen_entities=train_entities)
 print(report["entity"]["filtered_mrr"], split["unseen"]["mrr"])
+```
+
+### KG embedding models
+
+Train a model and rank with the same metrics. `PyKEENLinkPredictor` wraps any [PyKEEN](https://github.com/pykeen/pykeen) model by name (TransE, TransH, DistMult, ComplEx, RotatE, HolE, TuckER, ConvE, QuatE, R-GCN, CompGCN, ...; see `available_models()`) and keeps training across tasks for continual learning:
+
+```python
+from CREvaluator.integrations import ContinualEvaluator
+from CREvaluator.integrations.pykeen import PyKEENLinkPredictor, build_vocabulary, evaluate_tasks  # pip install "crevaluator[kge]"
+
+entity_to_id, relation_to_id = build_vocabulary(*train_tasks, *test_tasks)   # one id space for all tasks
+predictor = PyKEENLinkPredictor("RotatE", train_tasks[0], entity_to_id=entity_to_id, relation_to_id=relation_to_id,
+                                model_kwargs={"embedding_dim": 64}, random_seed=0)
+evaluator = ContinualEvaluator(number_of_tasks=len(train_tasks))
+for task, triples in enumerate(train_tasks):
+    predictor.fit(triples, epochs=50)
+    evaluate_tasks(predictor, test_tasks, evaluator=evaluator, checkpoint=task, known_triples=all_triples)
+print(evaluator.summary())          # average accuracy, BWT, forgetting on filtered MRR
+```
+
+Without PyKEEN, `CREvaluator.knowledge_graph.models` offers pure-PyTorch `TransE`, `DistMult`, `ComplEx`, `RotatE` and the graph neural networks `GCN`, `RGCN`, and `GAT` (`pip install "crevaluator[torch]"`):
+
+```python
+from CREvaluator.knowledge_graph.models import GAT, TripleIndex, evaluate_kg_model, train_link_predictor
+
+index = TripleIndex.from_triples(train, test)
+train_ids = index.encode(train)
+gat = index.create_model(GAT, 64, decoder="distmult", heads=4)
+gat.set_graph(train_ids)
+train_link_predictor(gat, train_ids, epochs=200, lr=0.02, seed=0)
+report = evaluate_kg_model(gat, index, test, known_triples=train + test, targets=("head", "tail"))
 ```
 
 ## Semantic reliability
