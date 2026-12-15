@@ -110,6 +110,10 @@ so ``RPCRE``, ``rp_cre`` and ``RP-CRE`` are the same method.
       - --
       - No public repository; follows the settings of Cui et al. (2021).
 
+Everything except CEAR ships inside the `PyPI package <https://pypi.org/project/CREvaluator/>`_,
+so ``pip install crevaluator`` is enough to run them once their own
+dependencies and your data are in place.
+
 Pinned upstream commits are listed in ``_vendor/NOTICE.md``. CEAR is cloned
 at its pinned commit into ``~/.cache/crevaluator/benchmark`` (override with
 the ``CREVALUATOR_CACHE`` environment variable).

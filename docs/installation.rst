@@ -7,6 +7,10 @@ Requires Python 3.10 or newer.
 
     pip install crevaluator
 
+The package is published on `PyPI <https://pypi.org/project/CREvaluator/>`_.
+The wheel includes the vendored benchmark code (see :doc:`benchmark`), but not
+its datasets or each method's own requirements.
+
 To get the latest development version straight from GitHub:
 
 .. code-block:: bash

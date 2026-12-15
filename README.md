@@ -52,6 +52,8 @@ Requires Python 3.10 or newer. The core install needs only NumPy, scikit-learn, 
 pip install crevaluator
 ```
 
+The package is published on [PyPI](https://pypi.org/project/CREvaluator/). The wheel includes the vendored benchmark code (see [CRE benchmark](#cre-benchmark)), but not its datasets or each method's own requirements.
+
 Heavier features are optional extras, so you install only what you use:
 
 | Command | Adds | Use it for |

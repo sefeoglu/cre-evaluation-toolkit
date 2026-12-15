@@ -58,6 +58,7 @@ kge = ["torch>=2.0", "pykeen>=1.11"]
 notebooks = ["jupyter>=1.0", "torch>=2.0", "transformers>=4.40", "accelerate>=0.26"]
 
 [project.urls]
+PyPI = "https://pypi.org/project/CREvaluator/"
 Homepage = "https://github.com/sefeoglu/cre-evaluation-toolkit"
 Documentation = "https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"
 Source = "https://github.com/sefeoglu/cre-evaluation-toolkit"
