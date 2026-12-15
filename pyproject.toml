@@ -70,4 +70,4 @@ version = { attr = "CREvaluator.__version__" }
 include = ["CREvaluator", "CREvaluator.*"]
 
 [tool.setuptools.package-data]
-CREvaluator = ["py.typed"]
+CREvaluator = ["py.typed", "benchmark/_vendor/**/*"]

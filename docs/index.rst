@@ -87,6 +87,7 @@ Contents
     core
     cl_regularizers
     memory_replay
+    benchmark
 
 .. toctree::
     :maxdepth: 2
