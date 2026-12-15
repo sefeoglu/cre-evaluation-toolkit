@@ -6,9 +6,8 @@ from .methods import (
     MethodSpec,
     get_method,
     list_methods,
-    to_latex,
-    to_markdown,
 )
+from .render import to_latex, to_markdown
 from .tools import CRETool, fetch_all, get_tool, list_tools
 
 __all__ = [

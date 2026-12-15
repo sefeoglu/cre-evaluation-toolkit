@@ -47,6 +47,9 @@ Repository links were accessed on October 9, 2026.
 .. automodule:: CREvaluator.benchmark.methods
     :members:
 
+.. automodule:: CREvaluator.benchmark.render
+    :members:
+
 Tools
 -----
 
