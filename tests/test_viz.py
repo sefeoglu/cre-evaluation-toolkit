@@ -46,6 +46,7 @@ class VisualizationTests(unittest.TestCase):
         categories = hallucination_report(["a", "b"], ["a", "c"], schema=["a", "c"])
         fig, axes = plt.subplots(1, 3, figsize=(14, 4))
         self.assertIs(plot_ranking_metrics(report, ax=axes[0]), axes[0])
+        self.assertGreater(axes[0].get_ylim()[1], 1.0)  # headroom: bars at 1.0 must not sit under the legend
         self.assertIs(plot_reliability_diagram([0.9, 0.2, 0.6], [1, 0, 1], ax=axes[1]), axes[1])
         self.assertIs(plot_prediction_categories(categories, ax=axes[2]), axes[2])
         plt.close(fig)

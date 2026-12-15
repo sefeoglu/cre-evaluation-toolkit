@@ -327,6 +327,7 @@ Jupyter notebooks in [`notebooks/`](https://github.com/sefeoglu/cre-evaluation-t
 | [01_getting_started](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/01_getting_started.ipynb) | Accuracy matrix, metrics, plots, `ContinualEvaluator` |
 | [02_pytorch_continual_learning](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/02_pytorch_continual_learning.ipynb) | Fine-tuning vs. experience replay in PyTorch |
 | [03_huggingface_trainer](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/03_huggingface_trainer.ipynb) | Evaluating a `transformers.Trainer` across tasks |
+| [04_kg_embeddings_link_prediction](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/04_kg_embeddings_link_prediction.ipynb) | KG embeddings (TransE, RotatE, ...), GCN/R-GCN/GAT link prediction, PyKEEN (`kge` extra) |
 
 ```bash
 pip install -e ".[notebooks]"

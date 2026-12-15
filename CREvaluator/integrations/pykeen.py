@@ -165,7 +165,10 @@ class PyKEENLinkPredictor:
         self.device = resolve_device(device)
         if random_seed is not None:
             set_random_seed(random_seed)
-        self.model = model_resolver.make(model, triples_factory=self.factory, **dict(model_kwargs or {}))
+        model_options = dict(model_kwargs or {})
+        if random_seed is not None and not isinstance(model, torch.nn.Module):
+            model_options.setdefault("random_seed", random_seed)  # else PyKEEN warns that no seed was given
+        self.model = model_resolver.make(model, triples_factory=self.factory, **model_options)
         self.model = self.model.to(self.device)
         self.optimizer = optimizer_resolver.make(optimizer, params=self.model.get_grad_params(), lr=lr)
         self.training_loop = SLCWATrainingLoop(

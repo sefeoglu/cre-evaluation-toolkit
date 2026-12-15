@@ -163,10 +163,11 @@ def plot_ranking_metrics(
         values = [report[t].get(prefix + metric) or 0.0 for t in targets]
         ax.bar(positions + offset * width - 0.4 + width / 2, values, width, label=metric.upper().replace("HITS", "Hits"))
     ax.set_xticks(positions, labels=[t.title() for t in targets])
-    ax.set_ylim(0, 1)
+    ax.set_ylim(0, 1.18)                      # headroom so the legend does not cover bars that reach 1.0
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel("Filtered score" if filtered else "Score")
     ax.set_title(title)
-    ax.legend(ncols=len(metrics), fontsize=8, loc="upper right")
+    ax.legend(ncols=len(metrics), fontsize=8, loc="upper center")
     ax.grid(axis="y", alpha=0.3)
     return ax
 

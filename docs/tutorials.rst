@@ -21,6 +21,11 @@ needs no dataset downloads.
     * - `03_huggingface_trainer <https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/03_huggingface_trainer.ipynb>`_
       - Using ``compute_metrics_fn`` and ``evaluate_tasks`` with a
         ``transformers.Trainer`` across sequential tasks.
+    * - `04_kg_embeddings_link_prediction <https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/04_kg_embeddings_link_prediction.ipynb>`_
+      - Knowledge graph link prediction: TransE, DistMult, ComplEx, RotatE,
+        GCN, R-GCN, and GAT (with attention inspection), per-relation and
+        relation-prediction results, and the same metrics for PyKEEN models
+        (the PyKEEN part needs ``pip install "crevaluator[kge]"``).
 
 To run them locally::
 
