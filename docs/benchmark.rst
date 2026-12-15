@@ -56,18 +56,77 @@ Tools
 The original implementations of RP-CRE, CRL, ACA, KIP-Framework and DP-CRE are
 vendored under ``CREvaluator/benchmark/_vendor`` (code only; datasets, BERT
 weights and checkpoints are not included) and can be run directly from
-Python. Each run happens in a scratch copy of the method's source tree with
-your ``data_dir`` linked in, so the original relative paths keep working.
+Python. Each run happens in a scratch copy of the method's source tree
+(``work_dir``, default ``~/.cache/crevaluator/benchmark/runs/<name>``) with
+your ``data_dir`` linked in as ``data/`` and ``datasets/``, so the original
+relative paths keep working. Names are matched ignoring case and separators,
+so ``RPCRE``, ``rp_cre`` and ``RP-CRE`` are the same method.
 
-CEAR is GPL-3.0 and therefore not vendored; ``fetch()`` clones it on demand at
-a pinned commit into ``~/.cache/crevaluator/benchmark`` (override with
-``CREVALUATOR_CACHE``). CREST has no public repository and is not available.
+.. list-table::
+    :header-rows: 1
+    :widths: 16 20 24 14 26
+
+    * - Method
+      - Source
+      - Entry point
+      - Seed
+      - Notes
+    * - RP-CRE
+      - vendored (``rp_cre``)
+      - ``main.py``
+      - ``config.ini``
+      - Seed 2021 is read from the config file, so ``seed=`` is not accepted.
+    * - CRL
+      - vendored (``crl``)
+      - ``run_continual.py``
+      - ``--seed``
+      - Default 2021.
+    * - ACA
+      - vendored (``aca``)
+      - ``main/rp_cre.py``
+      - ``--seed``
+      - Default 2021. ``main/emar.py`` is the EMAR variant; the README of ACA
+        does not say which one the benchmark uses.
+    * - KIP-Framework
+      - vendored (``kip_framework``)
+      - ``KIP_frame.py``
+      - ``config_dir/*.ini``
+      - Seed 2021 is read from the config file, so ``seed=`` is not accepted.
+    * - CEAR
+      - fetched on first use
+      - ``main.py``
+      - ``--seed``
+      - GPL-3.0, so not vendored. Its ``main.py`` defaults to seed **2022**
+        and its shell scripts do not set one; pass ``seed=2021`` to match the
+        table above.
+    * - DP-CRE
+      - vendored (``dp_cre``)
+      - ``main.py``
+      - ``--seed``
+      - Default 2021.
+    * - CREST
+      - none
+      - --
+      - --
+      - No public repository; follows the settings of Cui et al. (2021).
+
+Pinned upstream commits are listed in ``_vendor/NOTICE.md``. CEAR is cloned
+at its pinned commit into ``~/.cache/crevaluator/benchmark`` (override with
+the ``CREVALUATOR_CACHE`` environment variable).
 
 .. warning::
 
     The vendored code belongs to its authors, not to CREvaluator's MIT license,
     and the upstream repositories declared no license at the time of vendoring.
-    See ``_vendor/NOTICE.md``.
+    See ``_vendor/NOTICE.md``. Confirm redistribution terms before publishing
+    a release.
+
+Each method needs its own dependencies (torch, transformers, ...), listed in
+the ``requirements.txt`` inside its vendored folder; they are not installed by
+CREvaluator. The methods write results in their own formats, so these runners
+do not yet convert them into a :class:`~CREvaluator.metrics.ContinualLearningMetrics`
+accuracy matrix; load the produced accuracies into
+:class:`~CREvaluator.metrics.ContinualLearningMetrics` yourself.
 
 .. code-block:: python
 

@@ -268,7 +268,16 @@ get_tool("DP-CRE").run(["--task_name", "FewRel"], seed=2021, data_dir="/path/to/
 print(to_latex())                                # the table as LaTeX
 ```
 
-The code of RP-CRE, CRL, ACA, KIP-Framework, and DP-CRE is vendored under `CREvaluator/benchmark/_vendor/` (code only; datasets, BERT weights, and checkpoints are not included, so pass your own `data_dir` and install each method's own requirements). It is the authors' code, not covered by this package's MIT license; see [`_vendor/NOTICE.md`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/CREvaluator/benchmark/_vendor/NOTICE.md). CEAR is GPL-3.0 and is fetched on first use at a pinned commit instead of being vendored. CREST has no public repository.
+The code of RP-CRE, CRL, ACA, KIP-Framework, and DP-CRE is vendored under `CREvaluator/benchmark/_vendor/` (code only; datasets, BERT weights, and checkpoints are not included, so pass your own `data_dir` and install each method's own `requirements.txt`). Each run happens in a scratch copy of the method's folder, with `data_dir` linked in as `data/` and `datasets/`.
+
+| Method | Source | Seed |
+| --- | --- | --- |
+| RP-CRE, KIP-Framework | vendored | 2021, read from the config file (`seed=` is not accepted) |
+| CRL, ACA, DP-CRE | vendored | 2021 by default, `seed=` maps to `--seed` |
+| CEAR | fetched on first use (GPL-3.0, pinned commit, cached in `~/.cache/crevaluator/benchmark`, override with `CREVALUATOR_CACHE`) | its `main.py` defaults to **2022**; pass `seed=2021` to match the table |
+| CREST | none, no public repository | follows Cui et al. (2021) |
+
+ACA runs `main/rp_cre.py` (the EMAR variant is `main/emar.py`). The vendored code is the authors' code, not covered by this package's MIT license, and the upstream repositories had no license file when it was vendored; see [`_vendor/NOTICE.md`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/CREvaluator/benchmark/_vendor/NOTICE.md) and confirm redistribution terms before a release. The methods write results in their own formats, so they are not yet converted into a `ContinualLearningMetrics` accuracy matrix automatically.
 
 ## Knowledge graph evaluation
 
