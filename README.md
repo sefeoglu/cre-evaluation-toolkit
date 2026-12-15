@@ -34,6 +34,7 @@ Start with the core metrics and add the rest only when you need it. The memory-r
 - [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration)
 - [Continual learning regularizers](#continual-learning-regularizers)
 - [Memory replay](#memory-replay)
+- [CRE benchmark](#cre-benchmark)
 - [Knowledge graph evaluation](#knowledge-graph-evaluation)
 - [Semantic reliability](#semantic-reliability)
 - [Tutorials](#tutorials)
@@ -254,6 +255,21 @@ for task, examples in enumerate(train_sets):
 
 [`examples/memory_replay_cre.py`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/examples/memory_replay_cre.py) is a complete script (LoRA, 4-bit, mixed or sequential replay) that writes predictions, per-task metrics, and the CREvaluator accuracy matrix for each run. This memory-replay setup comes from the [IEEE Access paper](https://doi.org/10.1109/ACCESS.2026.3682652) (see [Related publications](#related-publications)).
 
+## CRE benchmark
+
+`CREvaluator.benchmark` lists the prior continual relation extraction methods used in the benchmark (RP-CRE, CRL, ACA, KIP-Framework, CEAR, CREST, DP-CRE) with their repositories and random-seed configuration (2021), and lets you run the original implementations from Python:
+
+```python
+from CREvaluator.benchmark import get_tool, list_methods, to_latex
+
+list_methods()                                   # repositories and seeds
+get_tool("RPCRE").run(data_dir="/path/to/data")  # name matching ignores case and hyphens
+get_tool("DP-CRE").run(["--task_name", "FewRel"], seed=2021, data_dir="/path/to/data")
+print(to_latex())                                # the table as LaTeX
+```
+
+The code of RP-CRE, CRL, ACA, KIP-Framework, and DP-CRE is vendored under `CREvaluator/benchmark/_vendor/` (code only; datasets, BERT weights, and checkpoints are not included, so pass your own `data_dir` and install each method's own requirements). It is the authors' code, not covered by this package's MIT license; see [`_vendor/NOTICE.md`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/CREvaluator/benchmark/_vendor/NOTICE.md). CEAR is GPL-3.0 and is fetched on first use at a pinned commit instead of being vendored. CREST has no public repository.
+
 ## Knowledge graph evaluation
 
 An optional module for knowledge-graph completion; the metrics need only NumPy. `CREvaluator.knowledge_graph` covers link prediction (MR, MRR, Hits@1/3/10, raw and filtered, for head, tail, and relation prediction) and entity learning, i.e. results split by seen, emerging, and unseen entities:
@@ -371,6 +387,7 @@ Tests for an optional dependency are skipped when its extra is not installed, so
 | `CREvaluator/integrations/` | `ContinualEvaluator`, PyTorch, Hugging Face, and PyKEEN helpers |
 | `CREvaluator/cl_regularizers/` | EWC, MAS, SI trainers |
 | `CREvaluator/memory_replay/` | Sample selection, episodic memory, replay data and metrics |
+| `CREvaluator/benchmark/` | Prior CRE methods: registry, vendored code, runners |
 | `CREvaluator/knowledge_graph/` | Entity learning and KG embedding/GNN models |
 | `CREvaluator/semantic_reliability/` | SHACL, schema categories, consistency, calibration |
 | `CREvaluator/viz/` | Matplotlib plots |

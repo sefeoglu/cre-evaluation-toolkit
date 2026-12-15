@@ -12,6 +12,8 @@ regression metrics.
 
 * **Continual learning**: accuracy matrices, BWT/FWT, forgetting, plus EWC/MAS/SI
   regularizers and memory replay (:doc:`core`, :doc:`cl_regularizers`, :doc:`memory_replay`).
+* **CRE benchmark**: registry and runners for prior continual relation extraction
+  methods such as RP-CRE, CRL, ACA, KIP-Framework, CEAR, and DP-CRE (:doc:`benchmark`).
 * **Knowledge graph**: MRR/Hits@K link prediction, entity learning, and KG embedding
   models such as TransE, RotatE, GAT, and any PyKEEN model (:doc:`knowledge_graph`).
 * **Semantic reliability**: SHACL validation, consistency, and uncertainty (:doc:`semantic_reliability`).
@@ -55,6 +57,9 @@ Features
 
 * K-means memory replay for continual relation extraction with Seq2Seq and
   decoder-only models (see :doc:`memory_replay`).
+
+* A registry of prior CRE methods with their repositories and seeds, plus runners
+  for their original implementations (see :doc:`benchmark`).
 
 * Knowledge-graph link prediction (MR, MRR, Hits@1/3/10, raw and filtered, for
   head, tail, and relation prediction) and entity learning (see

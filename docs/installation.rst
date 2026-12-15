@@ -31,6 +31,8 @@ features are installed as extras:
       - PyTorch, ``transformers``, and ``accelerate`` for the Hugging Face
         integration, the :doc:`cl_regularizers`, and the model-based parts of
         :doc:`memory_replay`.
+        The methods run through :doc:`benchmark` also need their own
+        requirements (listed in each vendored ``requirements.txt``).
     * - ``pip install "crevaluator[semantic]"``
       - ``rdflib`` and ``pyshacl`` for SHACL validation in
         :doc:`semantic_reliability`.
