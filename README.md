@@ -347,7 +347,7 @@ It includes SHACL validation, schema categories (correct, canonical synonym, inv
 
 ## Tutorials
 
-Jupyter notebooks in [`notebooks/`](https://github.com/sefeoglu/cre-evaluation-toolkit/tree/master/notebooks) run on CPU with no downloads:
+Jupyter notebooks in [`notebooks/`](https://github.com/sefeoglu/cre-evaluation-toolkit/tree/master/notebooks) run on CPU. Notebooks 01 to 04 need no downloads; notebook 05 needs the DRKG data from a separate repository:
 
 | Notebook | Topic |
 | --- | --- |
@@ -355,6 +355,7 @@ Jupyter notebooks in [`notebooks/`](https://github.com/sefeoglu/cre-evaluation-t
 | [02_pytorch_continual_learning](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/02_pytorch_continual_learning.ipynb) | Fine-tuning vs. experience replay in PyTorch |
 | [03_huggingface_trainer](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/03_huggingface_trainer.ipynb) | Evaluating a `transformers.Trainer` across tasks |
 | [04_kg_embeddings_link_prediction](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/04_kg_embeddings_link_prediction.ipynb) | KG embeddings (TransE, RotatE, ...), GCN/R-GCN/GAT link prediction, PyKEEN (`kge` extra) |
+| [05_rdf2vec_memory_replay_drift](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/05_rdf2vec_memory_replay_drift.ipynb) | Task-incremental RDF2Vec on DRKG (typed tasks T1 to T5 from [evolving-kg-biomedical](https://github.com/sefeoglu/evolving-kg-biomedical)): fine-tuning vs. walk replay vs. embedding replay, with drift measures |
 
 ```bash
 pip install -e ".[notebooks]"

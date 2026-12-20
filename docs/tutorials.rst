@@ -3,8 +3,9 @@ Tutorials
 
 Jupyter notebook tutorials live in the
 `notebooks/ <https://github.com/sefeoglu/cre-evaluation-toolkit/tree/master/notebooks>`_
-folder of the repository. Every notebook runs on a CPU in under a minute and
-needs no dataset downloads.
+folder of the repository. Notebooks 01 to 04 run on a CPU in under a minute and
+need no dataset downloads. Notebook 05 needs DRKG from a separate repository
+(see below) and takes a few minutes.
 
 .. list-table::
     :header-rows: 1
@@ -26,6 +27,14 @@ needs no dataset downloads.
         GCN, R-GCN, and GAT (with attention inspection), per-relation and
         relation-prediction results, and the same metrics for PyKEEN models
         (the PyKEEN part needs ``pip install "crevaluator[kge]"``).
+    * - `05_rdf2vec_memory_replay_drift <https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/notebooks/05_rdf2vec_memory_replay_drift.ipynb>`_
+      - Task-incremental RDF2Vec on DRKG, using the typed tasks T1 to T5 of
+        `evolving-kg-biomedical <https://github.com/sefeoglu/evolving-kg-biomedical>`_.
+        Compares fine-tuning, replay of stored random walks, and replay of
+        stored entity embeddings (random or k-means selection) with
+        ``EpisodicMemory`` and ``select_memory``, and measures forgetting and
+        embedding drift. DRKG is not bundled: run ``scripts/download_data.py`` in
+        that repository and set ``EVOLVING_KG_DIR`` to its location.
 
 To run them locally::
 
