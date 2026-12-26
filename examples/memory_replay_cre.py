@@ -34,8 +34,8 @@ and ``--load-in-4bit`` needs ``bitsandbytes`` and a CUDA GPU.
 from __future__ import annotations
 
 import argparse
+import logging
 import tempfile
-import time
 from pathlib import Path
 
 import torch
@@ -50,6 +50,7 @@ from transformers import (
 )
 
 from CREvaluator.integrations import ContinualEvaluator
+from CREvaluator.metrics import ResourceMonitor
 from CREvaluator.integrations.huggingface import generate_predictions, resolve_task_type
 from CREvaluator.memory_replay import (
     INSTRUCTION_TEMPLATE,
@@ -226,17 +227,17 @@ def run_experiment(run, args):
 
     with tempfile.TemporaryDirectory() as scratch:
         for index, train_examples in enumerate(train_sets):
-            started = time.time()
             replay = memory.samples()
-            if args.replay_mode == "mixed":
-                train(model, tokenizer, mix_with_memory(train_examples, replay, seed=args.seed + index),
-                      model_type, template, args, scratch)
-            else:
-                train(model, tokenizer, train_examples, model_type, template, args, scratch)
-                train(model, tokenizer, replay, model_type, template, args, scratch)
-            train_seconds = time.time() - started
+            with ResourceMonitor(f"run {run} train task {index + 1}") as train_monitor:
+                if args.replay_mode == "mixed":
+                    train(model, tokenizer, mix_with_memory(train_examples, replay, seed=args.seed + index),
+                          model_type, template, args, scratch)
+                else:
+                    train(model, tokenizer, train_examples, model_type, template, args, scratch)
+                    train(model, tokenizer, replay, model_type, template, args, scratch)
 
-            report = evaluate(model, tokenizer, test_sets, relations, index, evaluator, run_dir, args)
+            with ResourceMonitor(f"run {run} evaluate after task {index + 1}") as eval_monitor:
+                report = evaluate(model, tokenizer, test_sets, relations, index, evaluator, run_dir, args)
             print(f"run {run} | after task {index + 1}: "
                   + ", ".join(f"{name}={m['accuracy']:.3f}" for name, m in report.items()))
 
@@ -252,8 +253,9 @@ def run_experiment(run, args):
 
             if args.save_checkpoints:
                 model.save_pretrained(run_dir / f"checkpoints/task{index + 1}")
-            log.append({"task": index + 1, "train_seconds": round(train_seconds, 2),
-                        "train_examples": len(train_examples), "replayed_examples": len(replay)})
+            log.append({"task": index + 1, "train_seconds": round(train_monitor.report["seconds"], 2),
+                        "train_examples": len(train_examples), "replayed_examples": len(replay),
+                        "train_resources": train_monitor.report, "eval_resources": eval_monitor.report})
             write_json(log, run_dir / "log.json")
 
     evaluator.save_json(run_dir / "accuracy_matrix.json")
@@ -265,6 +267,7 @@ def run_experiment(run, args):
 
 def main(argv=None):
     args = parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")  # shows the CREvaluator.resources lines
     return [run_experiment(run, args) for run in args.runs]
 
 

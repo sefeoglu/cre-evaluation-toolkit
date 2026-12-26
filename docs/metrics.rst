@@ -99,6 +99,29 @@ Time evaluator
 .. automodule:: CREvaluator.metrics.time_evaluator
     :members:
 
+Resource usage (time, CPU, GPU)
+-------------------------------
+
+:class:`~CREvaluator.metrics.ResourceMonitor` measures wall time, CPU use, and
+GPU use (CUDA, or MPS memory) of a training or evaluation block. It is used
+inside :func:`~CREvaluator.knowledge_graph.models.train_link_predictor` and
+:func:`~CREvaluator.knowledge_graph.models.evaluate_kg_model`, which log a
+summary line to the ``CREvaluator.resources`` logger at INFO level.
+Machine-wide CPU use needs ``pip install "crevaluator[monitor]"``.
+
+.. code-block:: python
+
+    import logging
+    from CREvaluator.metrics import ResourceMonitor
+
+    logging.basicConfig(level=logging.INFO)
+    with ResourceMonitor("train task 1") as monitor:
+        train(model, data)
+    print(monitor.report)  # seconds, cpu_seconds, cpu_percent, gpu_memory_mb, ...
+
+.. automodule:: CREvaluator.metrics.resource_usage
+    :members:
+
 Link prediction (knowledge graphs)
 ----------------------------------
 

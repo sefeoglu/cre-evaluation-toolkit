@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Hashable, Iterable, Sequence
 
+from ...metrics.resource_usage import ResourceMonitor
 from .embeddings import KGEModel, torch
 
 Triple = tuple[Hashable, Hashable, Hashable]
@@ -120,6 +121,10 @@ def train_link_predictor(
     :mod:`CREvaluator.cl_regularizers` to train continually on new tasks.
     Pass an existing ``optimizer`` to keep its state across tasks. Returns the
     mean loss of each epoch.
+
+    Time, CPU, and GPU use of the whole call are logged at INFO level to the
+    ``CREvaluator.resources`` logger (see :class:`~CREvaluator.metrics.ResourceMonitor`)
+    and printed when ``verbose`` is true.
     """
     loss = _default_loss(model) if loss == "auto" else loss
     if loss not in ("bce", "margin"):
@@ -134,43 +139,46 @@ def train_link_predictor(
     if hasattr(model, "set_graph"):
         model.set_graph(triples)
 
-    generator = torch.Generator().manual_seed(seed) if seed is not None else None
-    optimizer = optimizer or torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
-    history = []
-    model.train()
-    for epoch in range(epochs):
-        order = torch.randperm(len(triples), generator=generator).to(device)
-        total, batches = 0.0, 0
-        for start in range(0, len(triples), batch_size):
-            batch = triples[order[start:start + batch_size]]
-            h, r, t = batch.unbind(-1)
-            n = len(batch)
-            entities = model.entity_representations()
-            positive = model.score(h, r, t, entities=entities)
+    with ResourceMonitor("train_link_predictor") as monitor:
+        generator = torch.Generator().manual_seed(seed) if seed is not None else None
+        optimizer = optimizer or torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+        history = []
+        model.train()
+        for epoch in range(epochs):
+            order = torch.randperm(len(triples), generator=generator).to(device)
+            total, batches = 0.0, 0
+            for start in range(0, len(triples), batch_size):
+                batch = triples[order[start:start + batch_size]]
+                h, r, t = batch.unbind(-1)
+                n = len(batch)
+                entities = model.entity_representations()
+                positive = model.score(h, r, t, entities=entities)
 
-            corrupt_head = (torch.rand(n, negatives, generator=generator) < 0.5).to(device)
-            random_entities = torch.randint(model.num_entities, (n, negatives), generator=generator).to(device)
-            neg_h = torch.where(corrupt_head, random_entities, h.unsqueeze(1))
-            neg_t = torch.where(corrupt_head, t.unsqueeze(1), random_entities)
-            negative = model.score(neg_h.reshape(-1), r.repeat_interleave(negatives), neg_t.reshape(-1),
-                                   entities=entities).view(n, negatives)
+                corrupt_head = (torch.rand(n, negatives, generator=generator) < 0.5).to(device)
+                random_entities = torch.randint(model.num_entities, (n, negatives), generator=generator).to(device)
+                neg_h = torch.where(corrupt_head, random_entities, h.unsqueeze(1))
+                neg_t = torch.where(corrupt_head, t.unsqueeze(1), random_entities)
+                negative = model.score(neg_h.reshape(-1), r.repeat_interleave(negatives), neg_t.reshape(-1),
+                                       entities=entities).view(n, negatives)
 
-            if loss == "bce":
-                value = torch.nn.functional.softplus(-positive).mean() + torch.nn.functional.softplus(negative).mean()
-            else:
-                value = torch.relu(margin - positive.unsqueeze(1) + negative).mean()
-            if penalty_fn is not None:
-                value = value + penalty_weight * penalty_fn(model)
+                if loss == "bce":
+                    value = torch.nn.functional.softplus(-positive).mean() + torch.nn.functional.softplus(negative).mean()
+                else:
+                    value = torch.relu(margin - positive.unsqueeze(1) + negative).mean()
+                if penalty_fn is not None:
+                    value = value + penalty_weight * penalty_fn(model)
 
-            optimizer.zero_grad()
-            value.backward()
-            optimizer.step()
-            total += float(value.detach())
-            batches += 1
-        history.append(total / batches)
-        if verbose:
-            print(f"epoch {epoch + 1}/{epochs}  loss {history[-1]:.4f}")
-    model.eval()
+                optimizer.zero_grad()
+                value.backward()
+                optimizer.step()
+                total += float(value.detach())
+                batches += 1
+            history.append(total / batches)
+            if verbose:
+                print(f"epoch {epoch + 1}/{epochs}  loss {history[-1]:.4f}")
+        model.eval()
+    if verbose:
+        print(monitor.format())
     return history
 
 
@@ -222,16 +230,17 @@ def evaluate_kg_model(
     """
     from ...metrics.link_prediction import evaluate_link_prediction
 
-    return evaluate_link_prediction(
-        test_triples,
-        make_score_fn(model, index, batch_size=batch_size),
-        entities=index.entities,
-        relations=index.relations,
-        known_triples=known_triples,
-        targets=targets,
-        ks=ks,
-        return_ranks=return_ranks,
-    )
+    with ResourceMonitor("evaluate_kg_model"):  # logged to the CREvaluator.resources logger
+        return evaluate_link_prediction(
+            test_triples,
+            make_score_fn(model, index, batch_size=batch_size),
+            entities=index.entities,
+            relations=index.relations,
+            known_triples=known_triples,
+            targets=targets,
+            ks=ks,
+            return_ranks=return_ranks,
+        )
 
 
 __all__ = ["TripleIndex", "train_link_predictor", "make_score_fn", "evaluate_kg_model"]
