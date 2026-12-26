@@ -368,6 +368,7 @@ jupyter notebook notebooks/
 | --- | --- |
 | Average accuracy | Mean accuracy on tasks learned at each checkpoint; the final value is the final average accuracy. |
 | Learning accuracy | Mean diagonal score, measured immediately after each task is learned. |
+| Learning curve area (LCA) | Mean over mini-batches `b = 0..beta` of `Z_b`, the mean accuracy on each task after its `b`-th mini-batch (Chaudhry et al., 2019); higher means faster learning. `CREvaluator.metrics.learning_curve_area`. |
 | Backward transfer (BWT) | Mean final accuracy minus accuracy immediately after learning, over all earlier tasks. |
 | Forward transfer (FWT) | Mean pre-learning accuracy minus task baseline for each later task. |
 | Forgetting | Best prior post-learning accuracy minus final accuracy, reported per task and averaged. |

@@ -21,6 +21,25 @@ Learning accuracy
 .. automodule:: CREvaluator.metrics.learning_accuracy
     :members:
 
+Learning curve area
+-------------------
+
+Chaudhry et al. (2019): the area under ``Z_b``, the mean accuracy on each task
+after its ``b``-th mini-batch of training (``a_{i,b,i}``), so it measures how
+quickly a method learns. Record the accuracy on task ``i`` every few
+mini-batches while training task ``i`` and pass one list per task.
+
+.. code-block:: python
+
+    from CREvaluator.metrics.learning_curve_area import learning_curve_area
+
+    curves = [[0.1, 0.5, 0.8], [0.2, 0.6, 0.9]]  # curves[i][b]: task i after b mini-batches
+    learning_curve_area(curves)            # LCA over all mini-batches
+    learning_curve_area(curves, beta=1)    # LCA_1: only the first mini-batch
+
+.. automodule:: CREvaluator.metrics.learning_curve_area
+    :members:
+
 Backward transfer
 -----------------
 

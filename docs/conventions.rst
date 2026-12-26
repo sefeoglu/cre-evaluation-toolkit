@@ -11,6 +11,8 @@ Metric conventions
       - Mean accuracy on tasks learned at each checkpoint; the final value is the final average accuracy.
     * - Learning accuracy
       - Mean diagonal score, measured immediately after each task is learned.
+    * - Learning curve area (LCA)
+      - Mean over mini-batches ``b = 0..beta`` of ``Z_b``, the mean accuracy on each task after its ``b``-th mini-batch (Chaudhry et al., 2019); higher means faster learning.
     * - Backward transfer (BWT)
       - Mean final accuracy minus accuracy immediately after learning, over all earlier tasks.
     * - Forward transfer (FWT)
