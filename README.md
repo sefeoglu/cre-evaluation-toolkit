@@ -439,7 +439,7 @@ If you use CREvaluator in research, cite the software and include the version us
     author  = {Efeoglu, Sefika},
     title   = {CREvaluator: Continual Learning Evaluation Metrics},
     year    = {2026},
-    version = {0.3.0},
+    version = {0.4.0},
     url     = {https://github.com/sefeoglu/cre-evaluation-toolkit}
 }
 ```

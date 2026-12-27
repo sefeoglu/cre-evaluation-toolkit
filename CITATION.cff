@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use CREvaluator, please cite the software and the related publications below."
 title: "CREvaluator: Continual Learning Evaluation Metrics"
 type: software
-version: 0.3.0
-date-released: "2026-12-12"
+version: 0.4.0
+date-released: "2026-12-27"
 license: MIT
 repository-code: "https://github.com/sefeoglu/cre-evaluation-toolkit"
 url: "https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/"
