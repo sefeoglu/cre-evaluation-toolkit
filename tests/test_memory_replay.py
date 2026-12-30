@@ -12,6 +12,7 @@ from CREvaluator.memory_replay import (
     kmeans_select,
     mix_with_memory,
     postprocess_answer,
+    read_json,
     relation_metrics,
     select_memory,
     write_json,
@@ -172,10 +173,43 @@ class ExampleScriptTests(unittest.TestCase):
             write_json(examples[:4], root / f"test/run_1/task{task}/test_1.json")
             write_json(relations, root / f"relations/run_1/task{task}.json")
 
-    def test_runs_end_to_end_for_both_model_types(self):
+    def load_script(self):
         spec = importlib.util.spec_from_file_location("memory_replay_cre", ROOT / "examples" / "memory_replay_cre.py")
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
+        return script
+
+    def test_baselines(self):
+        script = self.load_script()
+        # method -> training examples per checkpoint
+        for method, sizes in [("seqrun", [12, 12]), ("joint", [12, 24])]:
+            with self.subTest(method=method), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                tiny_gpt2().save_pretrained(root / "model")
+                tiny_tokenizer().save_pretrained(root / "model")
+                self.make_data(root)
+                [evaluator] = script.main([
+                    "--model-id", str(root / "model"), "--data-root", str(root), "--test-root", str(root / "test"),
+                    "--output-dir", str(root / "out"), "--num-tasks", "2", "--method", method,
+                    "--epochs", "1", "--batch-size", "4", "--max-new-tokens", "3",
+                    "--max-source-length", "16", "--max-target-length", "4",
+                ])
+                self.assertEqual(evaluator.completed_checkpoints(), 2)
+                out = root / "out" / "run_1"
+                log = read_json(out / "log.json")
+                self.assertEqual([entry["train_examples"] for entry in log], sizes)
+                self.assertEqual([entry["replayed_examples"] for entry in log], [0, 0])
+                self.assertFalse((out / "memory.json").exists())
+
+    def test_default_output_dir_per_method(self):
+        script = self.load_script()
+        required = ["--model-id", "m", "--data-root", "d", "--test-root", "t"]
+        for method, folder in [("replay", "memory_replay"), ("seqrun", "seqrun"), ("joint", "joint")]:
+            args = script.parse_args(required + ["--method", method])
+            self.assertEqual(args.output_dir, f"results/{folder}")
+
+    def test_runs_end_to_end_for_both_model_types(self):
+        script = self.load_script()
 
         for name, factory, mode in [("gpt2", tiny_gpt2, "mixed"), ("t5", tiny_t5, "sequential")]:
             with self.subTest(model=name), tempfile.TemporaryDirectory() as folder:

@@ -255,7 +255,7 @@ for task, examples in enumerate(train_sets):
     memory.add(task, select_samples(model, tokenizer, examples, per_label=10, labels=relations[task]))
 ```
 
-[`examples/memory_replay_cre.py`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/examples/memory_replay_cre.py) is a complete script (LoRA, 4-bit, mixed or sequential replay) that writes predictions, per-task metrics, and the CREvaluator accuracy matrix for each run. This memory-replay setup comes from the [IEEE Access paper](https://doi.org/10.1109/ACCESS.2026.3682652) (see [Related publications](#related-publications)).
+[`examples/memory_replay_cre.py`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/examples/memory_replay_cre.py) is a complete script (LoRA, 4-bit, mixed or sequential replay) that writes predictions, per-task metrics, and the CREvaluator accuracy matrix for each run. The same script runs two baselines for comparison: `--method seqrun` (SeqRun: sequential fine-tuning without memory, the usual lower bound) and `--method joint` (JointTraining: retrain the pretrained model on all tasks seen so far, the usual upper bound). This memory-replay setup comes from the [IEEE Access paper](https://doi.org/10.1109/ACCESS.2026.3682652) (see [Related publications](#related-publications)).
 
 ## CRE benchmark
 

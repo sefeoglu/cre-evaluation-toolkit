@@ -6,6 +6,17 @@ representative training examples per relation into an episodic memory that is
 replayed while learning later tasks. Every checkpoint is scored with
 generation accuracy, filling a CREvaluator accuracy matrix.
 
+Two baselines can be run on the same data with ``--method``:
+
+* ``seqrun`` (SeqRun): fine-tune on one task after another with no memory, the
+  usual lower bound.
+* ``joint`` (JointTraining): for each checkpoint, reload the pretrained model
+  and train it on the data of all tasks seen so far, the usual upper bound.
+  Training cost grows with every task.
+
+The default, ``replay``, is the memory-replay method. The memory and replay
+options apply only to it.
+
 Expected data layout (override with the ``--*-pattern`` options; ``{run}`` and
 ``{task}`` are 1-based)::
 
@@ -18,6 +29,12 @@ Examples::
     # Flan-T5 with LoRA
     python examples/memory_replay_cre.py --model-id google/flan-t5-base --data-root data/fewrel \\
         --test-root data/fewrel/test --num-tasks 10 --runs 1 2 3 4 5 --memory-size 10 --lora
+
+    # SeqRun and JointTraining baselines (written to results/seqrun and results/joint)
+    python examples/memory_replay_cre.py --model-id google/flan-t5-base --data-root data/fewrel \\
+        --test-root data/fewrel/test --method seqrun --lora
+    python examples/memory_replay_cre.py --model-id google/flan-t5-base --data-root data/fewrel \\
+        --test-root data/fewrel/test --method joint --lora
 
     # Mistral-7B in 4-bit with LoRA
     python examples/memory_replay_cre.py --model-id mistralai/Mistral-7B-Instruct-v0.2 \\
@@ -34,6 +51,7 @@ and ``--load-in-4bit`` needs ``bitsandbytes`` and a CUDA GPU.
 from __future__ import annotations
 
 import argparse
+import gc
 import logging
 import tempfile
 from pathlib import Path
@@ -72,7 +90,16 @@ def parse_args(argv=None):
     parser.add_argument("--model-id", required=True)
     parser.add_argument("--data-root", required=True)
     parser.add_argument("--test-root", required=True)
-    parser.add_argument("--output-dir", default="results/memory_replay")
+    parser.add_argument(
+        "--output-dir", default=None, help="default: results/memory_replay, results/seqrun, or results/joint"
+    )
+    parser.add_argument(
+        "--method",
+        choices=["replay", "seqrun", "joint"],
+        default="replay",
+        help="replay: memory replay; seqrun: sequential fine-tuning without memory; "
+             "joint: retrain from the pretrained model on all tasks seen so far",
+    )
     parser.add_argument("--train-pattern", default="{data_root}/train/run_{run}/task{task}/train_1.json")
     parser.add_argument("--test-pattern", default="{test_root}/run_{run}/task{task}/test_1.json")
     parser.add_argument("--relations-pattern", default="{data_root}/relations/run_{run}/task{task}.json")
@@ -105,7 +132,10 @@ def parse_args(argv=None):
     parser.add_argument("--fp16", action="store_true")
     parser.add_argument("--save-checkpoints", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.output_dir is None:
+        args.output_dir = f"results/{'memory_replay' if args.method == 'replay' else args.method}"
+    return args
 
 
 def load_model_and_tokenizer(args):
@@ -207,6 +237,7 @@ def evaluate(model, tokenizer, test_sets, relations, checkpoint, evaluator, run_
 def run_experiment(run, args):
     torch.manual_seed(args.seed)
     run_dir = Path(args.output_dir) / f"run_{run}"
+    use_memory = args.method == "replay" and args.memory_size > 0
     model, tokenizer = load_model_and_tokenizer(args)
     model_type = resolve_task_type(model)
     template = args.template if args.template is not None else (
@@ -227,13 +258,23 @@ def run_experiment(run, args):
 
     with tempfile.TemporaryDirectory() as scratch:
         for index, train_examples in enumerate(train_sets):
-            replay = memory.samples()
+            replay = memory.samples()  # stays empty for the seqrun and joint baselines
+            current = train_examples
+            if args.method == "joint":
+                current = [example for task_examples in train_sets[: index + 1] for example in task_examples]
+                if index > 0:  # start again from the pretrained weights
+                    del model
+                    gc.collect()
+                    if torch.cuda.is_available():
+                        torch.cuda.empty_cache()
+                    torch.manual_seed(args.seed)
+                    model, _ = load_model_and_tokenizer(args)
             with ResourceMonitor(f"run {run} train task {index + 1}") as train_monitor:
                 if args.replay_mode == "mixed":
-                    train(model, tokenizer, mix_with_memory(train_examples, replay, seed=args.seed + index),
+                    train(model, tokenizer, mix_with_memory(current, replay, seed=args.seed + index),
                           model_type, template, args, scratch)
                 else:
-                    train(model, tokenizer, train_examples, model_type, template, args, scratch)
+                    train(model, tokenizer, current, model_type, template, args, scratch)
                     train(model, tokenizer, replay, model_type, template, args, scratch)
 
             with ResourceMonitor(f"run {run} evaluate after task {index + 1}") as eval_monitor:
@@ -241,7 +282,7 @@ def run_experiment(run, args):
             print(f"run {run} | after task {index + 1}: "
                   + ", ".join(f"{name}={m['accuracy']:.3f}" for name, m in report.items()))
 
-            if args.memory_size > 0 and index + 1 < len(train_sets):
+            if use_memory and index + 1 < len(train_sets):
                 if args.selection == "kmeans":
                     selected = select_samples(model, tokenizer, train_examples, args.memory_size,
                                               labels=relations[index], template=template, seed=args.seed)
@@ -254,7 +295,7 @@ def run_experiment(run, args):
             if args.save_checkpoints:
                 model.save_pretrained(run_dir / f"checkpoints/task{index + 1}")
             log.append({"task": index + 1, "train_seconds": round(train_monitor.report["seconds"], 2),
-                        "train_examples": len(train_examples), "replayed_examples": len(replay),
+                        "train_examples": len(current), "replayed_examples": len(replay),
                         "train_resources": train_monitor.report, "eval_resources": eval_monitor.report})
             write_json(log, run_dir / "log.json")
 

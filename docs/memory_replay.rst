@@ -41,6 +41,20 @@ and 4-bit loading, and ``mixed`` or ``sequential`` (train on the task, then on
 memory) replay is in
 `examples/memory_replay_cre.py <https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/examples/memory_replay_cre.py>`_.
 
+Baselines
+~~~~~~~~~
+
+The same script runs two baselines, selected with ``--method``:
+
+* ``--method seqrun`` (SeqRun): sequential fine-tuning on one task after
+  another with no memory, the usual lower bound.
+* ``--method joint`` (JointTraining): at every checkpoint the pretrained model
+  is reloaded and trained on the data of all tasks seen so far, the usual upper
+  bound. Training cost grows with every task.
+
+Results go to ``results/seqrun`` and ``results/joint`` unless ``--output-dir``
+is given. The memory and replay options are ignored for both baselines.
+
 Reference
 ---------
 
