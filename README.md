@@ -34,6 +34,7 @@ Start with the core metrics and add the rest only when you need it. The memory-r
 - [PyTorch and Hugging Face integration](#pytorch-and-hugging-face-integration)
 - [Continual learning regularizers](#continual-learning-regularizers)
 - [Memory replay](#memory-replay)
+- [Data sampler](#data-sampler)
 - [CRE benchmark](#cre-benchmark)
 - [Knowledge graph evaluation](#knowledge-graph-evaluation)
 - [Semantic reliability](#semantic-reliability)
@@ -256,6 +257,20 @@ for task, examples in enumerate(train_sets):
 ```
 
 [`examples/memory_replay_cre.py`](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/examples/memory_replay_cre.py) is a complete script (LoRA, 4-bit, mixed or sequential replay) that writes predictions, per-task metrics, and the CREvaluator accuracy matrix for each run. The same script runs two baselines for comparison: `--method seqrun` (SeqRun: sequential fine-tuning without memory, the usual lower bound) and `--method joint` (JointTraining: retrain the pretrained model on all tasks seen so far, the usual upper bound). This memory-replay setup comes from the [IEEE Access paper](https://doi.org/10.1109/ACCESS.2026.3682652) (see [Related publications](#related-publications)).
+
+## Data sampler
+
+`CREvaluator.samplers` splits a relation extraction dataset into tasks of new relations (adapted from the [RP-CRE sampler](https://github.com/fd2014cl/RP-CRE/blob/master/sampler.py)):
+
+```python
+from CREvaluator.samplers.cre_full_sampler import data_sampler
+
+sampler = data_sampler()  # settings from cre_full_config.ini
+for train, valid, test, current, history_test, seen in sampler:
+    ...
+```
+
+See [docs/samplers.rst](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/docs/samplers.rst) for the settings, data format, and train/test split.
 
 ## CRE benchmark
 

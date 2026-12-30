@@ -58,6 +58,9 @@ Features
 * K-means memory replay for continual relation extraction with Seq2Seq and
   decoder-only models (see :doc:`memory_replay`).
 
+* A data sampler that splits a relation extraction dataset into tasks of new
+  relations (see :doc:`samplers`).
+
 * A registry of prior CRE methods with their repositories and seeds, plus runners
   for their original implementations (see :doc:`benchmark`).
 
@@ -92,6 +95,7 @@ Contents
     core
     cl_regularizers
     memory_replay
+    samplers
     benchmark
 
 .. toctree::
