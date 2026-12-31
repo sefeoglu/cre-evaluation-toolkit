@@ -2,6 +2,7 @@
     <img src="https://raw.githubusercontent.com/sefeoglu/cre-evaluation-toolkit/master/docs/assets/crevaluator-logo.svg" width="120" height="60" alt="CREvaluator: Continual learning">
     <h1>CREvaluator</h1>
     <p>Evaluation and tooling for continual learning in Python</p>
+    <p><em>Intended for submission to the ACL 2027 System Demonstrations track</em></p>
     <p>
         <a href="https://pypi.org/project/crevaluator/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/crevaluator?color=426A8C"></a>
         <a href="https://pypi.org/project/crevaluator/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/crevaluator?logo=python&logoColor=white"></a>
