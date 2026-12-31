@@ -272,6 +272,26 @@ for train, valid, test, current, history_test, seen in sampler:
 
 See [docs/samplers.rst](https://github.com/sefeoglu/cre-evaluation-toolkit/blob/master/docs/samplers.rst) for the settings, data format, and train/test split.
 
+For few-shot continual relation extraction, `erda_sampler` provides the tasks of the ERDA baseline. It is adapted from the [CFRL sampler](https://github.com/qcwthu/Continual_Fewshot_Relation_Learning) (Qin and Joty, ACL 2022):
+
+```python
+from CREvaluator.samplers.erda_sampler import data_sampler
+
+sampler = data_sampler()  # settings from erda_config.ini
+for train, valid, test_per_task, all_test, seen, current in sampler:
+    ...
+```
+
+`sckd_sampler` provides the tasks of the SCKD baseline ([Wang et al., Findings of ACL 2023](https://github.com/nju-websoft/SCKD)) with BERT tokens and marked entities. It needs `transformers` (`pip install "crevaluator[huggingface]"`):
+
+```python
+from CREvaluator.samplers.sckd_sampler import data_sampler
+
+sampler = data_sampler()  # settings from sckd_config.ini
+for train, valid, test, current, history_test, seen in sampler:
+    ...
+```
+
 ## CRE benchmark
 
 `CREvaluator.benchmark` lists the prior continual relation extraction methods used in the benchmark (RP-CRE, CRL, ACA, KIP-Framework, CEAR, CREST, DP-CRE) with their repositories and random-seed configuration (2021), and lets you run the original implementations from Python:
