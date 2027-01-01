@@ -14,7 +14,7 @@
     <p><a href="https://crevaluator-continual-learning-evaluation-metrics-for-python.readthedocs.io/en/latest/"><b>Documentation</b></a></p>
 </div>
 
-CREvaluator is a general-purpose library for **continual learning**: measuring how a model performs across a sequence of tasks, and training it so it forgets less. It does not depend on a domain or framework. Any model that can be scored on a set of tasks works, whether it classifies images, processes text, or predicts links in a knowledge graph.
+CREvaluator is an open-source Python framework for **continual learning**, knowledge graph learning, and semantic reliability evaluation. It provides a unified environment for training, benchmarking, evaluating, and visualizing adaptive learning systems.
 
 | Layer | What you get | Works with |
 | --- | --- | --- |

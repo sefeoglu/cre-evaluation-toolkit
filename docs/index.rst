@@ -5,10 +5,10 @@ CREvaluator: Evaluation and tooling for continual learning in Python
     :width: 120
     :alt: CREvaluator logo
 
-CREvaluator is a lightweight library for measuring performance across
-sequential learning tasks. It provides a unified API for accuracy
-trajectories, transfer, forgetting, and additional classification and
-regression metrics.
+CREvaluator is an open-source Python framework for continual learning,
+knowledge graph learning, and semantic reliability evaluation. It provides a
+unified environment for training, benchmarking, evaluating, and visualizing
+adaptive learning systems.
 
 * **Continual learning**: accuracy matrices, BWT/FWT, forgetting, plus EWC/MAS/SI
   regularizers and memory replay (:doc:`core`, :doc:`cl_regularizers`, :doc:`memory_replay`).
