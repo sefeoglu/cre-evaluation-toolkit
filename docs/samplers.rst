@@ -1,10 +1,17 @@
 Data sampler
 ============
 
-:mod:`CREvaluator.samplers.cre_full_sampler` splits a relation extraction
-dataset into a sequence of tasks, each introducing new relations. It is adapted
-from the
-`RP-CRE sampler <https://github.com/fd2014cl/RP-CRE/blob/master/sampler.py>`_
+:mod:`CREvaluator.samplers` splits a relation extraction dataset into a sequence
+of tasks, each introducing new relations. There are three samplers:
+`RP-CRE sampler`_, `ERDA sampler`_ and `SCKD sampler`_.
+
+RP-CRE sampler
+--------------
+
+:mod:`CREvaluator.samplers.cre_full_sampler` is the RP-CRE sampler, for
+continual relation extraction with all training samples of each relation (up to
+the limits in `Train and test split`_). It is adapted from the
+`original sampler <https://github.com/fd2014cl/RP-CRE/blob/master/sampler.py>`__
 (Cui et al., *Refining Sample Embeddings with Relation Prototypes to Enhance
 Continual Relation Extraction*, ACL-IJCNLP 2021).
 
@@ -12,7 +19,7 @@ The sampler needs ``transformers``, installed with
 ``pip install "crevaluator[huggingface]"``.
 
 Usage
------
+~~~~~
 
 .. code-block:: python
 
@@ -46,7 +53,7 @@ A sample is a dict with ``relation`` (the integer relation id) and ``tokens``
 A sampler can be iterated once. Create a new one for another run.
 
 Configuration
--------------
+~~~~~~~~~~~~~
 
 ``config`` can be left out, be a path to an ``.ini`` file, or be an object with
 the settings as attributes:
@@ -87,7 +94,7 @@ The number of tasks is ``len(relations) // rel_per_task``; relations left over
 after that division are not used.
 
 Data format
------------
+~~~~~~~~~~~
 
 ``relation_file`` is a JSON list of relation names. A relation's position in the
 list is its id:
@@ -114,7 +121,7 @@ list is its id:
 entity. The sampler adds these four markers to the tokenizer as special tokens.
 
 Train and test split
---------------------
+~~~~~~~~~~~~~~~~~~~~
 
 The samples of each relation are shuffled with the seed and then split:
 
@@ -156,7 +163,7 @@ Value              Content
 =================  =============================================================
 
 ``seen`` is the same object at every step and grows as you iterate. Unlike the
-sampler above, this one can be iterated again. Each iteration starts at the
+RP-CRE sampler, this one can be iterated again. Each iteration starts at the
 first task.
 
 The relations are grouped into ``num_clusters`` tasks by the cluster labels in
@@ -240,7 +247,7 @@ It needs ``transformers``, installed with
     for train, valid, test, current, history_test, seen in sampler:
         ...                           # train on `train`, evaluate on `history_test`
 
-Each step returns the same values as the full sampler above: ``train``,
+Each step returns the same values as the RP-CRE sampler: ``train``,
 ``valid``, ``test`` and ``history_test`` are keyed by relation name, and
 ``current`` and ``seen`` are lists of relation names. ``history_test`` and
 ``seen`` grow as you iterate. A sampler can be iterated once.
