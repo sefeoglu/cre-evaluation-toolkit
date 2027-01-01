@@ -10,16 +10,13 @@ RP-CRE sampler
 
 :mod:`CREvaluator.samplers.cre_full_sampler` is the RP-CRE sampler, for
 continual relation extraction with all training samples of each relation (up to
-the limits in `Train and test split`_). It is adapted from the
+the limits given under its settings). It is adapted from the
 `original sampler <https://github.com/fd2014cl/RP-CRE/blob/master/sampler.py>`__
 (Cui et al., *Refining Sample Embeddings with Relation Prototypes to Enhance
 Continual Relation Extraction*, ACL-IJCNLP 2021).
 
 The sampler needs ``transformers``, installed with
 ``pip install "crevaluator[huggingface]"``.
-
-Usage
-~~~~~
 
 .. code-block:: python
 
@@ -52,8 +49,8 @@ A sample is a dict with ``relation`` (the integer relation id) and ``tokens``
 
 A sampler can be iterated once. Create a new one for another run.
 
-Configuration
-~~~~~~~~~~~~~
+Settings
+~~~~~~~~
 
 ``config`` can be left out, be a path to an ``.ini`` file, or be an object with
 the settings as attributes:
@@ -93,9 +90,6 @@ and the BERT model are not included in the package.
 The number of tasks is ``len(relations) // rel_per_task``; relations left over
 after that division are not used.
 
-Data format
-~~~~~~~~~~~
-
 ``relation_file`` is a JSON list of relation names. A relation's position in the
 list is its id:
 
@@ -119,9 +113,6 @@ list is its id:
 
 ``[E11]``/``[E12]`` mark the head entity and ``[E21]``/``[E22]`` the tail
 entity. The sampler adds these four markers to the tokenizer as special tokens.
-
-Train and test split
-~~~~~~~~~~~~~~~~~~~~
 
 The samples of each relation are shuffled with the seed and then split:
 
